@@ -58,10 +58,11 @@
     get(k) { return this.mem.get(canon(k)) || null; },
     canon, mode: null, warned: false,
     urls(k) {
-      const key = A.AI.get().pollinations, prompt = encodeURIComponent(artFor(k) + ', ' + STYLE), seed = A.hash(k) % 1000000, q = `model=flux&width=512&height=512&seed=${seed}&nologo=true`;
-      const legacy = { u: `https://image.pollinations.ai/prompt/${prompt}?${q}`, m: 'legacy' };
+      const key = A.AI.get().pollinations, prompt = encodeURIComponent(artFor(k) + ', ' + STYLE), seed = A.hash(k) % 1000000, q = `model=zimage&width=512&height=512&seed=${seed}&nologo=true`;
+      const legacy = { u: `https://image.pollinations.ai/prompt/${prompt}?width=512&height=512&seed=${seed}&nologo=true`, m: 'legacy' };
       if (!key) return [legacy];
       const list = [{ u: `https://gen.pollinations.ai/image/${prompt}?${q}`, h: { Authorization: 'Bearer ' + key }, m: 'header' }, { u: `https://gen.pollinations.ai/image/${prompt}?${q}&key=${encodeURIComponent(key)}`, m: 'param' }, legacy];
+      if (this.mode === 'legacy') return [legacy];
       return this.mode ? list.filter((x) => x.m === this.mode).concat(list.filter((x) => x.m !== this.mode)) : list;
     },
     url(k) { return this.urls(k)[0].u; },
@@ -106,7 +107,7 @@
           this.set(k, URL.createObjectURL(b)); this.stats.ok++; return;
         } catch (e) {
           lastErr = e;
-          if (o.m !== 'legacy' && e.http && !this.warned && A.AI.get().pollinations) { this.warned = true; A.toast('Pollinations anahtarı kabul edilmedi (' + A.esc(e.message.slice(0, 60)) + '). Anahtarsız devam ediliyor; görseller daha yavaş gelir.', 'warn', 7000); }
+          if (o.m !== 'legacy' && e.http) { if (e.http === 402 || e.http === 401 || e.http === 403) this.mode = 'legacy'; if (!this.warned && A.AI.get().pollinations) { this.warned = true; A.toast(e.http === 402 ? 'Pollinations hesabında görsel üretmek için yeterli bakiye (pollen) yok. Anahtarsız ücretsiz modda devam ediliyor.' : 'Pollinations anahtarı kabul edilmedi (HTTP ' + e.http + '). Anahtarsız devam ediliyor.', 'warn', 6000); } }
           if (e.http) continue;
           if (o.h) continue; // başlıklı istek CORS'a takıldıysa ?key= biçimini dene
           try { await img(o.u); this.mode = o.m; this.set(k, o.u); this.stats.ok++; return; } catch (e2) { lastErr = new Error(host + ': ' + e2.message); }

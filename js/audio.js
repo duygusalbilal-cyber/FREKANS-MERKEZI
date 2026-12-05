@@ -67,7 +67,7 @@
     },
     _setupWorker() {
       try {
-        this.worker = new Worker('js/synth.js?v=1.2.1');
+        this.worker = new Worker('js/synth.js?v=1.2.2');
         this.worker.onmessage = (e) => { const p = this.pending.get(e.data.id); if (!p) return; this.pending.delete(e.data.id); e.data.error ? p.reject(new Error(e.data.error)) : p.resolve(e.data.data); };
         this.worker.onerror = () => { this.worker = null; this.pending.forEach((p) => p.retry()); };
       } catch (e) { this.worker = null; }
