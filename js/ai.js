@@ -45,11 +45,13 @@
     mem: new Map(), queue: [], queued: new Set(), active: 0, failed: new Set(), io: null, count: 0,
     enabled() { return Store.prefs().aiCovers !== false; },
     get(k) { return this.mem.get(k) || null; },
-    url(k) {
+    urls(k) {
       const key = A.AI.get().pollinations, prompt = encodeURIComponent(artFor(k) + ', ' + STYLE), seed = A.hash(k) % 1000000;
-      return key ? `https://gen.pollinations.ai/image/${prompt}?model=flux&width=512&height=512&seed=${seed}&nologo=true&key=${encodeURIComponent(key)}`
-        : `https://image.pollinations.ai/prompt/${prompt}?model=flux&width=512&height=512&seed=${seed}&nologo=true`;
+      const legacy = `https://image.pollinations.ai/prompt/${prompt}?model=flux&width=512&height=512&seed=${seed}&nologo=true`;
+      return key ? [`https://gen.pollinations.ai/image/${prompt}?model=flux&width=512&height=512&seed=${seed}&nologo=true&key=${encodeURIComponent(key)}`, legacy] : [legacy];
     },
+    url(k) { return this.urls(k)[0]; },
+    stats: { ok: 0, fail: 0, last: '' },
     async boot() {
       if (!('caches' in window)) return;
       try {
@@ -75,18 +77,33 @@
     async load(k) {
       const ck = 'https://frequency.local/cover/' + encodeURIComponent(k);
       let c = null; try { c = await caches.open(CACHE); } catch (e) {}
-      if (c) { const hit = await c.match(ck); if (hit) { this.set(k, URL.createObjectURL(await hit.blob())); return; } }
-      const u = this.url(k);
-      try {
-        const r = await fetch(u, { mode: 'cors' }); if (!r.ok) throw new Error('HTTP ' + r.status);
-        const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 2000) throw new Error('görsel değil');
-        if (c) c.put(ck, new Response(b, { headers: { 'Content-Type': b.type } })).then(() => this.count++).catch(() => {});
-        this.set(k, URL.createObjectURL(b));
-      } catch (e) {
-        // CORS engeli olursa görseli doğrudan adresinden yükle (tarayıcı önbelleği kullanılır)
-        await new Promise((res, rej) => { const im = new Image(); im.onload = res; im.onerror = () => rej(e); im.src = u; setTimeout(() => rej(new Error('zaman aşımı')), 90000); });
-        this.set(k, u);
+      if (c) { try { const hit = await c.match(ck); if (hit) { this.set(k, URL.createObjectURL(await hit.blob())); return; } } catch (e) {} }
+      const img = (u) => new Promise((res, rej) => { const im = new Image(); const t = setTimeout(() => rej(new Error('zaman aşımı')), 120000); im.onload = () => { clearTimeout(t); im.naturalWidth > 16 ? res() : rej(new Error('boş görsel')); }; im.onerror = () => { clearTimeout(t); rej(new Error('görsel yüklenemedi')); }; im.src = u; });
+      let lastErr = null;
+      for (const u of this.urls(k)) {
+        const host = u.includes('gen.pollinations') ? 'anahtarlı' : 'anahtarsız';
+        // 1) fetch: başarılı olursa görsel kalıcı önbelleğe yazılır
+        try {
+          const r = await fetch(u, { mode: 'cors' });
+          if (!r.ok) { let m = ''; try { m = (await r.text()).slice(0, 120); } catch (e) {} throw Object.assign(new Error(host + ' HTTP ' + r.status + (m ? ' – ' + m : '')), { http: true }); }
+          const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) throw new Error(host + ': görsel yerine ' + (b.type || 'boş yanıt'));
+          if (c) c.put(ck, new Response(b, { headers: { 'Content-Type': b.type } })).then(() => this.count++).catch(() => {});
+          this.set(k, URL.createObjectURL(b)); this.stats.ok++; return;
+        } catch (e) {
+          lastErr = e;
+          if (e.http) continue; // sunucu hata verdiyse sıradaki kaynağa geç
+          // 2) CORS engeli: görseli doğrudan <img> ile yükle (önbellek tarayıcıda)
+          try { await img(u); this.set(k, u); this.stats.ok++; return; } catch (e2) { lastErr = new Error(host + ': ' + e2.message); }
+        }
       }
+      this.stats.fail++; this.stats.last = lastErr ? lastErr.message : 'bilinmeyen hata';
+      setTimeout(() => { this.failed.delete(k); }, 90000); // 1,5 dk sonra yeniden denenebilir
+      throw lastErr || new Error('yüklenemedi');
+    },
+    async test() {
+      const k = 'cat:sleep'; this.mem.delete(k); this.failed.delete(k);
+      try { const c = await caches.open(CACHE); await c.delete('https://frequency.local/cover/' + encodeURIComponent(k)); } catch (e) {}
+      const t0 = Date.now(); await this.load(k); return Math.round((Date.now() - t0) / 1000);
     },
     set(k, url) { this.mem.set(k, url); document.querySelectorAll(`[data-ck="${CSS.escape(k)}"]`).forEach((el) => this.paint(el, url)); const m = document.getElementById('miniCover'); if (m && m.dataset.mini === k && window.Engine && Engine.session) A.updateMini(); },
     paint(el, url) {
