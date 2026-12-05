@@ -1,0 +1,17 @@
+{
+  "name": "FREQUENCY – Frekans, Ses ve Rahatlama",
+  "short_name": "FREQUENCY",
+  "description": "Uyku, rahatlama, meditasyon ve odaklanma için frekans, binaural ve doğa sesi merkezi.",
+  "lang": "tr",
+  "start_url": "./index.html#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060f",
+  "theme_color": "#070818",
+  "categories": ["health", "lifestyle", "music"],
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

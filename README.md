@@ -1,0 +1,27 @@
+# FREQUENCY – Frekans, Ses ve Rahatlama
+
+Uyku, rahatlama, meditasyon, odaklanma ve ders çalışma için kapsamlı bir **frekans ve ses merkezi**. Saf HTML5 + CSS3 + JavaScript, Web Audio API.
+
+## Özellikler
+- **38 ses cihazda üretilir**: yağmur (6), su (7), orman (7), diğer (7), müzik/ambiyans (7), beyaz/pembe/kahverengi gürültü. Ses dosyası yok, telif sorunu yok; Web Worker içinde prosedürel sentez.
+- **Hazır profiller ve 17 koleksiyon**: Uyku merkezi, Rahatlama, Stres, Odaklanma, Ders çalışma, Meditasyon, Enerji, Zihinsel dinlenme.
+- **Akıllı ses karıştırma stüdyosu**: katman ekle/çıkar, aç/kapat, ayrı seviye, oran çubuğu, isimlendirip kaydetme.
+- **Frekans oluşturucu**: 1–20.000 Hz, logaritmik kaydırıcı, manuel giriş, 4 dalga biçimi, denge, kişisel koleksiyon.
+- **Binaural stüdyosu**: sol/sağ kanal ayrı Hz (ChannelMerger ile gerçek stereo), otomatik fark hesaplama, Delta–Gamma hazır ayarları, L/R seviye ölçerleri, kayıt.
+- **Solfeggio kütüphanesi**: 10 frekans, detay sayfaları; geleneksel inanış ve bilimsel bilgi ayrı etiketlerle; karşılaştırma aracı.
+- **Zamanlayıcı + Fade Out**: ses saatine planlanan kademeli azaltma; 5–120 dk, özel süre, “Sabaha kadar”.
+- **Pomodoro** (25/50 dk, 5/10 dk mola, otomatik mola, günlük istatistik), **meditasyon süresi + bitiş çanı**, **animasyonlu nefes rehberi**.
+- **Gerçek zamanlı analizör** (AnalyserNode): spektrum, dalga, çubuklar, halka, seviye (dBFS).
+- Favoriler, kişisel koleksiyonlar, geçmiş, kaldığın yerden devam, istatistik grafikleri, arama (isim/Hz/kategori/popülerlik/yeni).
+- Akıllı öneri: “Bugün nasıl hissediyorsun?” + saat ve dinleme alışkanlığına göre kişiselleştirme.
+- İsteğe bağlı yapay zekâ: kullanıcının kendi Gemini anahtarıyla karışım tasarımı, Pollinations ile kapak görseli. Anahtarlar yalnızca cihazda saklanır.
+- PWA: çevrimdışı çalışma, Ana Ekrana ekleme, kilit ekranı kontrolleri (Media Session).
+
+## Veri
+`js/store.js`: tercihler/favoriler/istatistik localStorage'da; karışımlar, koleksiyonlar, frekanslar IndexedDB'de. Firebase gibi bir bulut depo için `Store.Remote` adaptör noktası hazır.
+
+## Güvenlik
+Bu bir sağlık veya tedavi uygulaması değildir. Frekanslara atfedilen şifa iddiaları bilimsel gerçek olarak sunulmaz; binaural etkiler kesin değildir. Güvenli varsayılan ses seviyesi, maksimum ses sınırı, kulaklık ve epilepsi uyarıları bulunur.
+
+## Mobil notlar
+iOS Safari'de ses ilk dokunuşla başlatılır, `navigator.audioSession = 'playback'` ve sessiz bir `<audio>` ile oynatma oturumu kurulur. Uygulama içinde sayfa değiştirmek sesi kesmez. Ekran kilitlendiğinde tarayıcı sesi durdurabilir; en iyi deneyim için Ana Ekrana ekleyin.

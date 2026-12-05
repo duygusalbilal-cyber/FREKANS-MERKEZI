@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>FREQUENCY – Frekans, Ses ve Rahatlama</title>
+<meta name="description" content="Uyku, rahatlama, meditasyon ve odaklanma için frekans, binaural ve doğa sesi merkezi.">
+<meta name="theme-color" content="#070818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FREQUENCY">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- İkon seti -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-studio" viewBox="0 0 24 24"><path d="M2 12h2l2-5 3 11 3-14 3 16 3-10 2 2h2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.3-8.6C1.3 8.7 3 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3C21 5 22.7 8.7 21.3 11.4 19 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-heartf" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20s-7-4.4-9.3-8.6C1.3 8.7 3 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3C21 5 22.7 8.7 21.3 11.4 19 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2a1 1 0 0 0 0-1.6l-11-7.2C8.9 3.5 8 4 8 4.8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6" y="4.5" width="4" height="15" rx="1.2"/><rect fill="currentColor" stroke="none" x="14" y="4.5" width="4" height="15" rx="1.2"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14"/><path fill="currentColor" d="M19 5L9 12l10 7z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path fill="currentColor" d="M5 5l10 7-10 7z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-vol0" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.6A3.7 3.7 0 0 1 17.5 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.6A3.7 3.7 0 0 1 17.5 18z"/></symbol>
+  <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.6A3.7 3.7 0 0 1 17.5 14"/><path d="M12.5 12l-2.5 5h3.5l-2.5 5"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 7c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2M2 12c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2M2 17c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-15-1 9-6 15-15 15zM5 19l8-8"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2l6 8h-3l4 6H5l4-6H6zM12 16v6"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.5 0-3-2-5-3.5-6.5.2 2-.6 3.3-1.8 3.8C14 9 12.5 5 9 2c.5 3.5-4 6.5-4 11.5C5 19.3 8 22 12 22z"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></symbol>
+  <symbol id="i-breath" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" opacity=".6"/><circle cx="12" cy="12" r="10" opacity=".3"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+  <symbol id="i-cave" viewBox="0 0 24 24"><path d="M2 20L8 8l4 5 3-4 7 11zM10 20c0-2 1-3 2-3s2 1 2 3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19a2 2 0 0 1 2-2h14V3H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h14v-4M8 7h8"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-lotus" viewBox="0 0 24 24"><path d="M12 20c-3-2-4.5-5-4.5-8S9.5 6 12 4c2.5 2 4.5 5 4.5 8s-1.5 6-4.5 8zM12 20c-4 0-8-2-9-6 3-1 6 0 8 2M12 20c4 0 8-2 9-6-3-1-6 0-8 2"/></symbol>
+  <symbol id="i-meditate" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v5M5 12.5l7-1.5 7 1.5M4 20c2-1.5 5-2.5 8-2.5s6 1 8 2.5M8 17l4-3 4 3"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 2 2 0 0 0 3-1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 2 2 0 0 1-3-1"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-noise" viewBox="0 0 24 24"><path d="M2 12h1.5l1-4 1 8 1-11 1 13 1-7 1 4 1-9 1 11 1-6 1 4 1-8 1 9 1-5 1 3H22"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-piano" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v10M12 4v16M16.5 4v10"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 10h18a9 7.5 0 0 1-18 0zM8.5 20.5h7M17 3l-4 5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+  <symbol id="i-stars" viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5zM19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7zM5 15.5l.5 1.5 1.5.5-1.5.5L5 19.5 4.5 18 3 17.5l1.5-.5z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l2-5 4 10 3-7 2 2h5"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sine" viewBox="0 0 24 24"><path d="M2 12c2-7 4.7-7 6.7 0s4.6 7 6.6 0 4.7-7 6.7 0"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><path d="M2 16V8h5v8h5V8h5v8h5"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M2 12l4-6 6 12 6-12 4 6"/></symbol>
+  <symbol id="i-sawtooth" viewBox="0 0 24 24"><path d="M2 17L9 7v10l7-10v10l6-8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v5h7M8 21v-7h8v7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-5M11 17V6M16 17v-8M21 17v-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-bird" viewBox="0 0 24 24"><path d="M3 13c3 0 5-2 7-5 1-1.5 3-2 4.5-1L17 8l3 .5-3 1.5c0 5-4 8-9 8-2 0-4-1.5-5-5zM9 17l-1 4M12 17l1 4"/></symbol>
+  <symbol id="i-cricket" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="4" ry="6"/><path d="M10 8L7 3M14 8l3-5M8 13l-4-2M16 13l4-2M8 17l-4 3M16 17l4 3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12.5 19.5 8 21 7 19"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke="url(#gradA)" stroke-width="2.2" fill="none" opacity=".9"/><path d="M8 24h4l3-8 4 18 5-26 5 26 4-18 3 8h4" stroke="url(#gradA)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- Arka plan -->
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+
+<!-- Açılış ekranı -->
+<div id="splash" role="presentation">
+  <div class="sp-glow"></div>
+  <div class="sp-center">
+    <div class="sp-ring r1"></div><div class="sp-ring r2"></div><div class="sp-ring r3"></div>
+    <svg class="sp-orbit" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="url(#gradA)" stroke-width="1.5" stroke-dasharray="4 10" /></svg>
+    <img class="sp-icon" src="assets/splash.jpg" alt="FREQUENCY">
+  </div>
+  <div class="sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1 class="sp-title"><span>F</span><span>R</span><span>E</span><span>Q</span><span>U</span><span>E</span><span>N</span><span>C</span><span>Y</span></h1>
+  <p class="sp-tag">Frekans · Ses · Rahatlama</p>
+  <div class="sp-bar"><b></b></div>
+</div>
+
+<div id="app">
+  <header id="topbar">
+    <button class="logo" data-go="#/home" aria-label="Ana sayfa"><svg class="logo-mark"><use href="#i-logo"/></svg><span>FREQUENCY</span></button>
+    <div class="top-actions">
+      <button class="icon-btn" data-go="#/search" aria-label="Arama"><svg><use href="#i-search"/></svg></button>
+      <button class="icon-btn" data-act="notifications" aria-label="Bildirimler"><svg><use href="#i-bell"/></svg><span class="badge" id="notifBadge" hidden></span></button>
+      <button class="avatar" data-go="#/profile" aria-label="Profil" id="topAvatar">M</button>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <!-- Mini oynatıcı -->
+  <div id="mini" hidden>
+    <canvas id="miniViz" aria-hidden="true"></canvas>
+    <button class="mini-open" data-act="openPlayer" aria-label="Oynatıcıyı aç">
+      <div class="mini-cover" id="miniCover"></div>
+      <div class="mini-meta"><b id="miniTitle">—</b><small id="miniSub"></small></div>
+    </button>
+    <button class="icon-btn" data-act="toggle" aria-label="Oynat / duraklat" id="miniToggle"><svg><use href="#i-pause"/></svg></button>
+    <button class="icon-btn dim" data-act="stop" aria-label="Durdur"><svg><use href="#i-x"/></svg></button>
+    <div class="mini-progress" id="miniProg"></div>
+  </div>
+
+  <nav id="tabbar">
+    <button data-go="#/home" data-tab="home"><svg><use href="#i-home"/></svg><span>Ana Sayfa</span></button>
+    <button data-go="#/explore" data-tab="explore"><svg><use href="#i-compass"/></svg><span>Keşfet</span></button>
+    <button data-go="#/studio" data-tab="studio" class="tab-center"><i><svg><use href="#i-studio"/></svg></i><span>Stüdyo</span></button>
+    <button data-go="#/favorites" data-tab="favorites"><svg><use href="#i-heart"/></svg><span>Favoriler</span></button>
+    <button data-go="#/profile" data-tab="profile"><svg><use href="#i-user"/></svg><span>Profil</span></button>
+  </nav>
+</div>
+
+<!-- Tam ekran oynatıcı -->
+<section id="player" aria-hidden="true"></section>
+<!-- Alt sayfalar / diyaloglar -->
+<div id="sheetWrap" hidden><div class="sheet-bg" data-act="closeSheet"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages.js"></script>
+</body>
+</html>
