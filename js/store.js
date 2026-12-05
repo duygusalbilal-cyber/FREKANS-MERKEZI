@@ -7,11 +7,11 @@
 (function () {
   'use strict';
   const LS_KEY = 'frequency.v1';
-  const DB_NAME = 'frequency-db', DB_VER = 1, STORES = ['mixes', 'collections', 'freqs', 'binaurals'];
+  const DB_NAME = 'frequency-db', DB_VER = 2, STORES = ['mixes', 'collections', 'freqs', 'binaurals', 'voices'];
   const today = (d) => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   const defaults = () => ({
-    prefs: { volume: 0.5, maxVolume: 0.85, fadeSec: 120, listMinutes: 10, askMood: true, pauseOnBreak: true, autoBreak: true, notify: true, visual: 'ring' },
+    prefs: { aiCovers: true, volume: 0.5, maxVolume: 0.85, fadeSec: 120, listMinutes: 10, askMood: true, pauseOnBreak: true, autoBreak: true, notify: true, visual: 'ring' },
     profile: { name: 'Misafir', created: Date.now() },
     favorites: [], history: [], notifications: [],
     stats: { days: {}, items: {}, cats: {}, freqs: {}, titles: {} },
@@ -94,13 +94,13 @@
       mem[store] = mem[store].filter((x) => x.id !== id);
       if (db) { try { await idb(store, 'readwrite', (st) => st.delete(id)); } catch (e) { this._lsWrite(store); } } else this._lsWrite(store);
     },
-    _lsWrite(store) { try { localStorage.setItem(lsFallbackKey(store), JSON.stringify(mem[store])); } catch (e) {} },
+    _lsWrite(store) { if (store === 'voices') return; try { localStorage.setItem(lsFallbackKey(store), JSON.stringify(mem[store])); } catch (e) {} },
 
     async reset() {
       state = defaults(); flush();
       for (const s of STORES) { mem[s] = []; try { localStorage.removeItem(lsFallbackKey(s)); } catch (e) {} if (db) { try { await idb(s, 'readwrite', (st) => st.clear()); } catch (e) {} } }
     },
-    exportJSON() { return JSON.stringify({ app: 'FREQUENCY', version: 1, exported: new Date().toISOString(), state, data: mem }, null, 2); },
+    exportJSON() { const data = Object.assign({}, mem, { voices: mem.voices.map((v) => ({ id: v.id, name: v.name, theme: v.theme, script: v.script })) }); return JSON.stringify({ app: 'FREQUENCY', version: 1, exported: new Date().toISOString(), state, data }, null, 2); },
 
     // Gelecekteki bulut senkronizasyonu için adaptör noktası (ör. Firebase Firestore)
     Remote: { enabled: false, async push() {}, async pull() {} }

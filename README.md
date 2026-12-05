@@ -3,7 +3,7 @@
 Uyku, rahatlama, meditasyon, odaklanma ve ders çalışma için kapsamlı bir **frekans ve ses merkezi**. Saf HTML5 + CSS3 + JavaScript, Web Audio API.
 
 ## Özellikler
-- **38 ses cihazda üretilir**: yağmur (6), su (7), orman (7), diğer (7), müzik/ambiyans (7), beyaz/pembe/kahverengi gürültü. Ses dosyası yok, telif sorunu yok; Web Worker içinde prosedürel sentez.
+- **60 ses**: 43'ü gerçek doğa/ortam kaydı (`sounds/`, CC0 / Pixabay / CC BY / kamu malı — lisanslar uygulamada Profil › Ses kaynakları bölümünde ve aşağıda); diğerleri (müzik, piyano, çanaklar, beyaz/pembe/kahverengi gürültü, nefes dalgaları) Web Worker içinde prosedürel sentezlenir. Kayıt yüklenemezse sentez yedeğe geçer.
 - **Hazır profiller ve 17 koleksiyon**: Uyku merkezi, Rahatlama, Stres, Odaklanma, Ders çalışma, Meditasyon, Enerji, Zihinsel dinlenme.
 - **Akıllı ses karıştırma stüdyosu**: katman ekle/çıkar, aç/kapat, ayrı seviye, oran çubuğu, isimlendirip kaydetme.
 - **Frekans oluşturucu**: 1–20.000 Hz, logaritmik kaydırıcı, manuel giriş, 4 dalga biçimi, denge, kişisel koleksiyon.
@@ -14,7 +14,9 @@ Uyku, rahatlama, meditasyon, odaklanma ve ders çalışma için kapsamlı bir **
 - **Gerçek zamanlı analizör** (AnalyserNode): spektrum, dalga, çubuklar, halka, seviye (dBFS).
 - Favoriler, kişisel koleksiyonlar, geçmiş, kaldığın yerden devam, istatistik grafikleri, arama (isim/Hz/kategori/popülerlik/yeni).
 - Akıllı öneri: “Bugün nasıl hissediyorsun?” + saat ve dinleme alışkanlığına göre kişiselleştirme.
-- İsteğe bağlı yapay zekâ: kullanıcının kendi Gemini anahtarıyla karışım tasarımı, Pollinations ile kapak görseli. Anahtarlar yalnızca cihazda saklanır.
+- İsteğe bağlı yapay zekâ (kullanıcının kendi anahtarları, yalnızca cihazda saklanır):
+  - **Pollinations**: tüm profil, ses, koleksiyon ve kategori kapakları; Cache Storage'da önbelleklenir.
+  - **Gemini**: ruh haline göre karışım tasarımı ve **Gemini TTS ile Türkçe sesli rehberli meditasyon** (tema, süre, ses, arka plan seçimi; kaydedilir).
 - PWA: çevrimdışı çalışma, Ana Ekrana ekleme, kilit ekranı kontrolleri (Media Session).
 
 ## Veri
@@ -25,3 +27,7 @@ Bu bir sağlık veya tedavi uygulaması değildir. Frekanslara atfedilen şifa i
 
 ## Mobil notlar
 iOS Safari'de ses ilk dokunuşla başlatılır, `navigator.audioSession = 'playback'` ve sessiz bir `<audio>` ile oynatma oturumu kurulur. Uygulama içinde sayfa değiştirmek sesi kesmez. Ekran kilitlendiğinde tarayıcı sesi durdurabilir; en iyi deneyim için Ana Ekrana ekleyin.
+
+## Ses lisansları
+- Moodist ses kütüphanesi (github.com/remvze/moodist): Pixabay İçerik Lisansı / CC0
+- Blanket (github.com/rafaelmardojai/blanket): Okyanus — Luftrum (CC BY), Gök gürültülü yağmur — Digifish music (CC BY), Dere — gluckose (CC0), Orman — kvgarlic (CC0), Gece ormanı — Lisa Redfern (kamu malı), Şömine — ezwa (kamu malı)

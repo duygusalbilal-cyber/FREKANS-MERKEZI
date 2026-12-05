@@ -21,13 +21,14 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   function resolve(ref) {
     if (!ref) return null; const i = ref.indexOf(':'), t = ref.slice(0, i), id = ref.slice(i + 1);
-    if (t === 'p') { const p = D.PRESET_MAP[id]; if (!p) return null; return { ref, kind: 'preset', title: p.name, sub: p.desc, icon: p.icon, colors: p.colors, layers: clone(p.layers), hz: p.hz, cat: p.cats[0], headphones: p.headphones || p.layers.some((l) => l.type === 'binaural' && l.enabled !== false), breath: p.breath }; }
-    if (t === 's') { const s = D.SOUND_MAP[id]; if (!s) return null; const isNoise = s.group === 'noise'; return { ref, kind: 'sound', title: s.name, sub: s.desc, icon: s.icon, colors: s.colors, layers: [{ type: 'sound', id, vol: isNoise ? 0.5 : 0.6 }], cat: isNoise ? id : 'nature' }; }
-    if (t === 'f') { const hz = parseFloat(id), so = D.SOLF.find((x) => x.hz === hz); return { ref, kind: 'freq', title: fmtHz(hz) + ' Hz', sub: so ? 'Solfeggio · ' + so.name : 'Saf sinüs ton', icon: 'sine', colors: so ? ['#6d28d9', '#0e7490'] : ['#4338ca', '#0f172a'], layers: [{ type: 'tone', hz, wave: 'sine', vol: 0.22 }], hz, cat: 'freq' }; }
-    if (t === 'b') { const [l, r] = id.split('_').map(parseFloat); const d = Math.round(Math.abs(r - l) * 100) / 100; return { ref, kind: 'binaural', title: 'Binaural ' + fmtHz(d) + ' Hz', sub: fmtHz(l) + ' Hz sol · ' + fmtHz(r) + ' Hz sağ · ' + bandOf(d).name, icon: 'headphones', colors: bandOf(d).colors, layers: [{ type: 'binaural', left: l, right: r, vol: 0.3 }], hz: d, cat: 'binaural', headphones: true }; }
+    if (t === 'p') { const p = D.PRESET_MAP[id]; if (!p) return null; return { ref, ck: ref, kind: 'preset', title: p.name, sub: p.desc, icon: p.icon, colors: p.colors, layers: clone(p.layers), hz: p.hz, cat: p.cats[0], headphones: p.headphones || p.layers.some((l) => l.type === 'binaural' && l.enabled !== false), breath: p.breath }; }
+    if (t === 's') { const s = D.SOUND_MAP[id]; if (!s) return null; const isNoise = s.group === 'noise'; return { ref, ck: ref, kind: 'sound', title: s.name, sub: s.desc, icon: s.icon, colors: s.colors, layers: [{ type: 'sound', id, vol: isNoise ? 0.5 : 0.6 }], cat: isNoise ? id : 'nature' }; }
+    if (t === 'f') { const hz = parseFloat(id), so = D.SOLF.find((x) => x.hz === hz); return { ref, ck: so ? 'f:' + hz : 'tone', kind: 'freq', title: fmtHz(hz) + ' Hz', sub: so ? 'Solfeggio · ' + so.name : 'Saf sinüs ton', icon: 'sine', colors: so ? ['#6d28d9', '#0e7490'] : ['#4338ca', '#0f172a'], layers: [{ type: 'tone', hz, wave: 'sine', vol: 0.22 }], hz, cat: 'freq' }; }
+    if (t === 'b') { const [l, r] = id.split('_').map(parseFloat); const d = Math.round(Math.abs(r - l) * 100) / 100; return { ref, ck: 'bin:' + bandOf(d).name, kind: 'binaural', title: 'Binaural ' + fmtHz(d) + ' Hz', sub: fmtHz(l) + ' Hz sol · ' + fmtHz(r) + ' Hz sağ · ' + bandOf(d).name, icon: 'headphones', colors: bandOf(d).colors, layers: [{ type: 'binaural', left: l, right: r, vol: 0.3 }], hz: d, cat: 'binaural', headphones: true }; }
     if (t === 'm') { const m = Store.getItem('mixes', id); if (!m) return null; return { ref, kind: 'mix', title: m.name, sub: m.desc || (m.layers.length + ' katmanlı özel karışım'), icon: 'sliders', colors: m.colors || ['#312e81', '#0e7490'], layers: clone(m.layers), cat: 'mix', image: m.cover, headphones: m.layers.some((l) => l.type === 'binaural' && l.enabled !== false) }; }
-    if (t === 'g') { const g = Store.getItem('freqs', id); if (!g) return null; return { ref, kind: 'freq', title: g.name, sub: fmtHz(g.hz) + ' Hz · ' + waveName(g.wave), icon: g.wave || 'sine', colors: ['#0e7490', '#312e81'], layers: [{ type: 'tone', hz: g.hz, wave: g.wave, vol: g.vol || 0.25, pan: 0 }], hz: g.hz, cat: 'freq' }; }
-    if (t === 'bc') { const b = Store.getItem('binaurals', id); if (!b) return null; const d = Math.abs(b.right - b.left); return { ref, kind: 'binaural', title: b.name, sub: fmtHz(b.left) + ' / ' + fmtHz(b.right) + ' Hz · ' + bandOf(d).name, icon: 'headphones', colors: bandOf(d).colors, layers: clone(b.layers || [{ type: 'binaural', left: b.left, right: b.right, vol: b.vol || 0.3 }]), hz: d, cat: 'binaural', headphones: true }; }
+    if (t === 'g') { const g = Store.getItem('freqs', id); if (!g) return null; return { ref, ck: 'tone', kind: 'freq', title: g.name, sub: fmtHz(g.hz) + ' Hz · ' + waveName(g.wave), icon: g.wave || 'sine', colors: ['#0e7490', '#312e81'], layers: [{ type: 'tone', hz: g.hz, wave: g.wave, vol: g.vol || 0.25, pan: 0 }], hz: g.hz, cat: 'freq' }; }
+    if (t === 'bc') { const b = Store.getItem('binaurals', id); if (!b) return null; const d = Math.abs(b.right - b.left); return { ref, ck: 'bin:' + bandOf(d).name, kind: 'binaural', title: b.name, sub: fmtHz(b.left) + ' / ' + fmtHz(b.right) + ' Hz · ' + bandOf(d).name, icon: 'headphones', colors: bandOf(d).colors, layers: clone(b.layers || [{ type: 'binaural', left: b.left, right: b.right, vol: b.vol || 0.3 }]), hz: d, cat: 'binaural', headphones: true }; }
+    if (t === 'v') { const v = Store.getItem('voices', id); if (!v) return null; return { ref, ck: 'vt:' + v.theme, kind: 'voice', title: v.name, sub: 'Yapay zekâ rehberli meditasyon · ' + Math.round(v.dur / 60) + ' dk', icon: 'meditate', colors: ['#6d28d9', '#0e7490'], layers: [{ type: 'voice', id, vol: 0.95 }].concat(clone(v.bg || [])), cat: 'meditation', voice: true }; }
     return null;
   }
   const waveName = (w) => ({ sine: 'Sinüs', square: 'Kare', triangle: 'Üçgen', sawtooth: 'Testere dişi' }[w || 'sine']);
@@ -36,15 +37,17 @@
     if (def.type === 'sound') return (D.SOUND_MAP[def.id] || {}).name || def.id;
     if (def.type === 'tone') return fmtHz(def.hz) + ' Hz ' + (def.wave && def.wave !== 'sine' ? waveName(def.wave).toLowerCase() : 'ton');
     if (def.type === 'binaural') return 'Binaural ' + fmtHz(Math.abs(def.right - def.left)) + ' Hz';
+    if (def.type === 'voice') return 'Yapay zekâ anlatımı';
     return '?';
   }
   function layerSub(def) {
     if (def.type === 'sound') { const s = D.SOUND_MAP[def.id]; return s ? D.GROUPS[s.group] : ''; }
     if (def.type === 'tone') { const n = noteOf(def.hz); return 'Frekans · ' + (n ? n.en : ''); }
     if (def.type === 'binaural') return fmtHz(def.left) + ' / ' + fmtHz(def.right) + ' Hz · ' + bandOf(Math.abs(def.right - def.left)).name;
+    if (def.type === 'voice') return 'Gemini sesli rehber';
     return '';
   }
-  function layerIcon(def) { if (def.type === 'sound') return (D.SOUND_MAP[def.id] || {}).icon || 'music'; if (def.type === 'tone') return def.wave || 'sine'; return 'headphones'; }
+  function layerIcon(def) { if (def.type === 'sound') return (D.SOUND_MAP[def.id] || {}).icon || 'music'; if (def.type === 'tone') return def.wave || 'sine'; if (def.type === 'voice') return 'meditate'; return 'headphones'; }
   function layerColors(def) { if (def.type === 'sound') return (D.SOUND_MAP[def.id] || {}).colors || D.C.music; if (def.type === 'tone') return ['#0e7490', '#4338ca']; return ['#7c3aed', '#0891b2']; }
 
   /* ---------- Bileşenler ---------- */
@@ -60,8 +63,9 @@
   }
   function cover(it, cls, style) {
     const c = it.colors || ['#312e81', '#0e7490'];
-    if (it.image) return `<div class="cover ${cls || ''}" style="background:url('${esc(it.image)}') center/cover,linear-gradient(135deg,${c[0]},${c[1]});${style || ''}"></div>`;
-    return `<div class="cover ${cls || ''}" style="background:linear-gradient(135deg,${c[0]},${c[1]});${style || ''}">${art(it.ref || it.id || it.title || 'x')}${ic(it.icon || 'music', 'cv-ic')}</div>`;
+    if (it.image) return `<div class="cover has-img ${cls || ''}" style="background:url('${esc(it.image)}') center/cover,linear-gradient(135deg,${c[0]},${c[1]});${style || ''}"></div>`;
+    const ck = it.ck || '', u = ck && window.Covers ? Covers.get(ck) : null;
+    return `<div class="cover ${u ? 'has-img ' : ''}${cls || ''}"${ck ? ` data-ck="${esc(ck)}"` : ''} style="background:linear-gradient(135deg,${c[0]},${c[1]});${style || ''}">${art(it.ref || it.id || it.title || 'x')}<i class="cv-img"${u ? ` style="background-image:url('${u}')"` : ''}></i>${ic(it.icon || 'music', 'cv-ic')}</div>`;
   }
   const qreg = {}; let qn = 0;
   function q(list) { const id = 'q' + (++qn); qreg[id] = list; return id; }
@@ -86,7 +90,7 @@
     const it = resolve(ref); if (!it) return '';
     return `<button class="tile${big ? ' big' : ''}" data-act="play" data-ref="${esc(ref)}" data-q="${qid || ''}">${cover(it, '', '')}<b>${esc(it.title)}</b><small>${esc(it.sub)}</small></button>`.replace('</div><b>', `<span class="tp" data-ref="${esc(ref)}">${playIcon(ref)}</span></div><b>`);
   }
-  function colTile(c) { return `<button class="tile" data-go="#/collection/${c.id}">${cover({ ref: c.id, colors: c.colors, icon: c.icon })}<b>${esc(c.name)}</b><small>${c.items.length} ses · ${esc(c.desc)}</small></button>`; }
+  function colTile(c) { return `<button class="tile" data-go="#/collection/${c.id}">${cover({ ref: c.id, ck: 'c:' + c.id, colors: c.colors, icon: c.icon })}<b>${esc(c.name)}</b><small>${c.items.length} ses · ${esc(c.desc)}</small></button>`; }
   function section(title, sub, more, body) {
     return `<section class="sec"><div class="sec-h"><div><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ''}</div>${more ? `<button class="more" data-go="${more}">Tümü</button>` : ''}</div>${body}</section>`;
   }
@@ -113,7 +117,7 @@
   let sheetClose = null;
   function sheet(html, onMount, onClose) {
     const w = $('#sheetWrap'), s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; w.hidden = false; sheetClose = onClose || null;
-    if (onMount) onMount(s); return s;
+    if (onMount) onMount(s); if (window.Covers) Covers.scan(s); return s;
   }
   function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; const f = sheetClose; sheetClose = null; if (f) f(); }
   function prompt2(title, sub, value, ok) {
@@ -158,8 +162,9 @@
     const show = !!s && Engine.state !== 'stopped';
     m.hidden = !show; view.classList.toggle('no-mini', !show);
     if (!show) return;
-    $('#miniCover').style.background = s.image ? `url('${s.image}') center/cover` : `linear-gradient(135deg,${(s.colors || [])[0] || '#312e81'},${(s.colors || [])[1] || '#0e7490'})`;
-    $('#miniCover').innerHTML = s.image ? '' : ic(s.icon || 'music');
+    const mc = $('#miniCover'), mu = s.image || (s.ck && window.Covers ? Covers.get(s.ck) : null);
+    mc.style.background = mu ? `url('${mu}') center/cover` : `linear-gradient(135deg,${(s.colors || [])[0] || '#312e81'},${(s.colors || [])[1] || '#0e7490'})`;
+    mc.innerHTML = mu ? '' : ic(s.icon || 'music'); if (s.ck) mc.dataset.mini = s.ck;
     $('#miniTitle').textContent = s.title;
     $('#miniToggle').innerHTML = ic(Engine.state === 'playing' ? 'pause' : 'play');
     miniSub();
@@ -210,6 +215,7 @@
     if (plViz) Viz.remove(plViz);
     plViz = Viz.add($('#plCanvas'), pref, { persist: true, count: 110, inner: 0.36 });
     $$('input[type=range]', p).forEach(setRangeFill);
+    if (window.Covers) Covers.scan(p);
   }
   function layersHTML() {
     const L = Engine.getLayers(); if (!L.length) return '<div class="empty">Katman yok.</div>';
@@ -238,7 +244,7 @@
   function addLayerSheet() {
     const groups = ['rain', 'water', 'forest', 'other', 'music', 'noise'];
     const active = new Set(Engine.getLayers().map((l) => l.key));
-    sheet(`<h3>Katman ekle</h3><p class="sub">Seçtiğin ses mevcut karışıma eklenir. Hepsi cihazında gerçek zamanlı üretilir.</p>
+    sheet(`<h3>Katman ekle</h3><p class="sub">Seçtiğin ses mevcut karışıma eklenir.</p>
       ${groups.map((g) => `<div class="lbl" style="margin-top:14px">${D.GROUPS[g]}</div><div class="chips">${D.SOUNDS.filter((s) => s.group === g).map((s) => `<button class="chip ${active.has('s:' + s.id) ? 'on' : ''}" data-act="sheetAddSound" data-id="${s.id}">${ic(s.icon)}${esc(s.name)}</button>`).join('')}</div>`).join('')}
       <div class="lbl" style="margin-top:18px">Frekans tonu</div>
       <div class="row"><input class="field" id="alHz" type="number" inputmode="decimal" min="1" max="20000" placeholder="Örn. 432" style="flex:1"><button class="btn pri" data-act="sheetAddTone">Ekle</button></div>
@@ -355,8 +361,9 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
       return { name: String(o.name || 'Yapay zekâ karışımı').slice(0, 40), desc: String(o.desc || '').slice(0, 140), layers };
     },
     coverUrl(name, desc) {
-      const c = AI.get(), prompt = 'dreamy night sky ambient album cover, ' + name + ', ' + (desc || '') + ', purple and turquoise glow, no text, soft light, minimal, high quality';
-      return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=512&height=512&nologo=true&seed=' + (hash(name) % 100000) + (c.pollinations ? '&token=' + encodeURIComponent(c.pollinations) : '');
+      const c = AI.get(), prompt = encodeURIComponent((desc || name) + ', ' + name + ', dreamy night atmosphere, glowing purple and turquoise light, cinematic digital painting, no text, no people'), seed = hash(name) % 100000;
+      return c.pollinations ? 'https://gen.pollinations.ai/image/' + prompt + '?model=flux&width=512&height=512&nologo=true&seed=' + seed + '&key=' + encodeURIComponent(c.pollinations)
+        : 'https://image.pollinations.ai/prompt/' + prompt + '?width=512&height=512&nologo=true&seed=' + seed;
     }
   };
   function aiMixSheet() {
@@ -441,12 +448,13 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
       const v = $('#view'); v.innerHTML = `<div class="page">${out.html || ''}</div>`; v.scrollTop = 0;
       $$('input[type=range]', v).forEach(setRangeFill);
       if (out.mount) out.mount(v);
+      if (window.Covers) Covers.scan(v);
       const tabMap = { home: 'home', explore: 'explore', search: 'explore', cat: 'explore', sleep: 'home', nature: 'explore', noise: 'explore', collection: 'explore', focus: 'home', study: 'home', meditation: 'home', breath: 'home', studio: 'studio', freq: 'studio', favorites: 'favorites', mycol: 'favorites', profile: 'profile' };
       $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tabMap[name] || 'home')));
     }
   };
   window.App = App;
-  App.recommend = recommend;
+  App.recommend = recommend; App.updateMini = updateMini;
 
   /* ---------- Olay delegasyonu ---------- */
   const actions = {

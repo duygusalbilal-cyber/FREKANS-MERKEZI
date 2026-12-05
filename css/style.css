@@ -441,3 +441,19 @@ select.field option{background:#11132e}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .studio-tabs .seg button{flex:0 0 auto;padding:0 11px;font-size:12.5px}
 .studio-tabs .seg button svg{width:15px;height:15px}
+/* Yapay zekâ kapakları */
+.cover .cv-img{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s ease;z-index:-1}
+.cover.has-img .cv-img{opacity:1}
+.cover.has-img .cv-art{opacity:0}
+.cover.has-img .cv-ic{opacity:0;transform:scale(.7);transition:opacity .5s,transform .5s}
+.cover.has-img::before{background:linear-gradient(180deg,transparent 55%,rgba(5,6,15,.45))}
+.cover.loading-img::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+.cat .cv-img{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s;z-index:0}
+.cat.has-img .cv-img{opacity:.85}
+.cat.has-img::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(5,6,15,.05) 30%,rgba(5,6,15,.8))}
+.cat .ci,.cat b{position:relative;z-index:1}
+.cat.has-img .wv{opacity:0}
+.tile .tp{z-index:2}
+.voice-wave{display:flex;gap:3px;align-items:center;height:30px}
+.voice-wave i{width:3px;border-radius:2px;background:var(--grad);animation:eq 1s ease-in-out infinite}

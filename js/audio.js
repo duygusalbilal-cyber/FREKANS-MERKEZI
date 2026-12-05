@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const SR_GEN = 32000;           // sentez örnekleme hızı
-  const CACHE_MAX = 14;
+  const CACHE_MAX = 8;
   const WAVE_TRIM = { sine: 1, triangle: 0.8, square: 0.32, sawtooth: 0.38 };
 
   const Engine = {
@@ -87,9 +87,11 @@
     },
     getBuffer(sound) {
       if (this.cache.has(sound)) { const v = this.cache.get(sound); this.cache.delete(sound); this.cache.set(sound, v); return v; }
-      const p = this._generate(sound).then((data) => {
+      const meta = (window.FREQ_DATA && window.FREQ_DATA.SOUND_MAP[sound]) || {};
+      const synth = () => this._generate(sound).then((data) => {
         const b = this.ctx.createBuffer(1, data.length, SR_GEN); b.getChannelData(0).set(data); return b;
       });
+      const p = meta.file ? this._loadFile(sound).catch((e) => { console.warn('Kayıt yüklenemedi, sentez kullanılıyor:', sound, e); if (window.FreqSynth || this.worker) return synth().catch(() => { throw e; }); throw e; }) : synth();
       this.cache.set(sound, p);
       p.catch(() => this.cache.delete(sound));
       while (this.cache.size > CACHE_MAX) {
@@ -99,6 +101,24 @@
       }
       return p;
     },
+    // Gerçek kayıt: indir, çöz, seviyeyi dengele ve uçlarını çapraz geçişle birleştirerek kusursuz döngü yap
+    _loadFile(id) {
+      return fetch('sounds/' + id + '.mp3').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((ab) => new Promise((res, rej) => { const pr = this.ctx.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej); }))
+        .then((src) => {
+          const sr = src.sampleRate, ch = src.numberOfChannels, len = Math.min(src.length, Math.floor(sr * 62)), F = Math.min(Math.floor(sr * 2), Math.floor(len / 4)), n = len - F; // bellek için en fazla ~60 sn
+          const out = this.ctx.createBuffer(ch, n, sr); let sum = 0, peak = 0;
+          for (let c = 0; c < ch; c++) {
+            const a = src.getChannelData(c), o = out.getChannelData(c); o.set(a.subarray(0, n));
+            for (let i = 0; i < F; i++) { const t = i / F; o[i] = a[i] * Math.sin(t * Math.PI / 2) + a[n + i] * Math.cos(t * Math.PI / 2); }
+            for (let i = 0; i < n; i += 7) { const v = o[i]; sum += v * v; if (Math.abs(v) > peak) peak = Math.abs(v); }
+          }
+          const rms = Math.sqrt(sum / (ch * n / 7)) || 1e-6, g = Math.min(0.11 / rms, 4, (0.95 / (peak || 1)) * 3);
+          const soft = peak * g > 0.95, k = 0.6, r = 0.35;
+          for (let c = 0; c < ch; c++) { const o = out.getChannelData(c); for (let i = 0; i < n; i++) { const v = o[i] * g; if (soft) { const av = v < 0 ? -v : v; o[i] = av <= k ? v : (v < 0 ? -1 : 1) * (k + r * Math.tanh((av - k) / r)); } else o[i] = v; } }
+          out._real = true; return out;
+        });
+    },
     preload(ids) { if (!this.ctx) return; ids.forEach((id) => this.getBuffer(id)); },
 
     /* ---------- Katmanlar ---------- */
@@ -107,6 +127,7 @@
       if (def.type === 'sound') return 's:' + def.id;
       if (def.type === 'tone') return 't:' + def.hz + ':' + (def.wave || 'sine');
       if (def.type === 'binaural') return 'b:' + def.left + '-' + def.right;
+      if (def.type === 'voice') return 'v:' + def.id;
       return 'x:' + Math.random();
     },
     _buildLayer(def) {
@@ -120,18 +141,28 @@
         L.loading = true;
         this.getBuffer(def.id).then((buf) => {
           if (!L.alive) return;
-          const mono = !!meta.mono, n = mono ? 1 : 2;
+          const mono = !!meta.mono || !!buf._real, n = mono ? 1 : 2;
           for (let i = 0; i < n; i++) {
             const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
             if (!mono && i === 1) src.playbackRate.value = meta.music ? 1 : 0.987;
             const pan = c.createStereoPanner ? c.createStereoPanner() : null, g = c.createGain();
             g.gain.value = mono ? 1 : 0.62;
             if (pan) { pan.pan.value = mono ? 0 : (i === 0 ? -0.55 : 0.55); src.connect(g); g.connect(pan); pan.connect(L.gain); } else { src.connect(g); g.connect(L.gain); }
-            src.start(c.currentTime + 0.02, i === 0 ? Math.random() * buf.duration * 0.3 : buf.duration * (0.45 + Math.random() * 0.2));
+            src.start(c.currentTime + 0.02, i === 0 ? Math.random() * buf.duration * (buf._real ? 0.8 : 0.3) : buf.duration * (0.45 + Math.random() * 0.2));
             L.nodes.push(src, g); if (pan) L.nodes.push(pan);
           }
           L.loading = false; L.ready = true; fadeIn(); this.emit('layers');
         }).catch((e) => { L.loading = false; L.error = true; console.error(e); this.emit('error', 'Ses üretilemedi: ' + (meta.name || def.id)); this.emit('layers'); });
+      } else if (def.type === 'voice') {
+        // Yapay zekâ anlatımı: bir kez çalar, bitince 'voiceend' olayı
+        L.loading = true;
+        Promise.resolve(this.voiceSource ? this.voiceSource(def.id) : null).then((buf) => {
+          if (!L.alive) return; if (!buf) throw new Error('Anlatım bulunamadı');
+          const src = c.createBufferSource(); src.buffer = buf; src.connect(L.gain);
+          src.onended = () => { if (L.alive && this.layers.get(L.key) === L) this.emit('voiceend', def.id); };
+          src.start(c.currentTime + 1.2); L.nodes.push(src); L.voiceDur = buf.duration;
+          L.loading = false; L.ready = true; fadeIn(); this.emit('layers');
+        }).catch((e) => { L.loading = false; L.error = true; this.emit('error', e.message); this.emit('layers'); });
       } else if (def.type === 'tone') {
         const o = c.createOscillator(); o.type = def.wave || 'sine'; o.frequency.value = def.hz;
         const trim = c.createGain(); trim.gain.value = WAVE_TRIM[o.type] || 1;
