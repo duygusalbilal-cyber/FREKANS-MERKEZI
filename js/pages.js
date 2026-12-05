@@ -746,7 +746,7 @@
 (function () {
   const A = window.App, $ = A.$;
   A.actions.cvToggle = (el) => { const v = Store.prefs().aiCovers === false; Store.setPref('aiCovers', v); el.classList.toggle('on', v); if (v) Covers.scan(); };
-  A.actions.cvTest = async (el) => { el.disabled = true; el.textContent = '…'; const out = $('#cvProg'); out.textContent = 'Pollinations\'a test görseli isteniyor (en fazla 2 dk)…'; try { const sec = await Covers.test(); out.innerHTML = '✓ Görsel ' + sec + ' sn içinde geldi. Kapaklar çalışıyor.'; out.style.color = 'var(--teal)'; Covers.scan(); } catch (e) { out.textContent = '✗ ' + e.message; out.style.color = 'var(--warn)'; } el.disabled = false; el.textContent = 'Test'; };
+  A.actions.cvTest = async (el) => { el.disabled = true; el.textContent = '…'; const out = $('#cvProg'); out.textContent = 'Pollinations\'a test görseli isteniyor (en fazla 2 dk)…'; try { const sec = await Covers.test(); out.innerHTML = '✓ Görsel geldi: ' + sec + '. Kapaklar çalışıyor.'; out.style.color = 'var(--teal)'; Covers.scan(); } catch (e) { out.textContent = '✗ ' + e.message; out.style.color = 'var(--warn)'; } el.disabled = false; el.textContent = 'Test'; };
   A.actions.cvClear = async () => { await Covers.clear(); A.toast('Görsel önbelleği temizlendi'); A.render(); };
   A.actions.cvAll = () => { if (Store.prefs().aiCovers === false) Store.setPref('aiCovers', true); const n = Covers.prefetchAll((d, t) => { const e = $('#cvProg'); if (e) e.textContent = d + ' / ' + t + ' görsel hazır' + (d >= t ? ' ✓' : '…'); const c = $('#cvCount'); if (c) c.textContent = Covers.count; }); A.toast(n + ' kapak sıraya alındı. Uygulamayı kullanmaya devam edebilirsin.', 'ok', 4500); };
 })();

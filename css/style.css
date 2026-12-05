@@ -457,3 +457,5 @@ select.field option{background:#11132e}
 .tile .tp{z-index:2}
 .voice-wave{display:flex;gap:3px;align-items:center;height:30px}
 .voice-wave i{width:3px;border-radius:2px;background:var(--grad);animation:eq 1s ease-in-out infinite}
+/* Anahtarsız görsellerde köşe logosu kırpılır */
+.cover .cv-img,.cat .cv-img{background-size:118%!important;background-position:40% 40%!important}
