@@ -32,6 +32,7 @@
           <button class="chip" data-act="aiMix">${ic('sparkle')} Yapay zekâ karışımı</button>
         </div></div></div>
       <div class="wrap">
+        ${A.journalCard?.() || ""}
         <div class="cat-grid">${D.CATS.map((c) => `<button class="cat" data-go="${c.route}" data-ck="cat:${c.id}" style="background:linear-gradient(145deg,${c.colors[0]},${c.colors[1]})"><i class="cv-img"></i><span class="ci">${ic(c.icon)}</span><b>${esc(c.name)}</b>${waveSvg(c.id, 'wv')}</button>`).join('')}</div>
         ${last && !(Engine.session && Engine.session.ref === last.item.ref && Engine.state !== 'stopped') ? `<section class="sec"><button class="feature" data-act="resume" style="width:100%;text-align:left">${cover(Object.assign({ ref: last.item.ref }, last.item))}<div class="f-meta"><small>Kaldığın yerden devam et</small><h3>${esc(last.item.title)}</h3><p>${last.layers.length} katman · ${new Date(last.t).toLocaleString('tr-TR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</p></div><span class="play-fab">${ic('play')}</span></button></section>` : ''}
         ${section('Günün frekansı', 'Her gün farklı bir frekans', null, `<div class="feature">${cover(A.resolve('f:' + so.hz))}<div class="f-meta" data-go="#/freq/${so.hz}"><small>${so.name}</small><h3>${so.hz} Hz</h3><p>${esc(so.desc)}</p></div><button class="play-fab" data-act="play" data-ref="f:${so.hz}">${ic('play')}</button></div>`)}

@@ -1,11 +1,40 @@
-/* FREQUENCY service worker — çevrimdışı çalışma için uygulama kabuğunu önbelleğe alır */
-const CACHE = 'frequency-v5';
-const ASSETS = ['./', './index.html', './css/style.css', './js/data.js', './js/store.js', './js/audio.js', './js/synth.js', './js/viz.js', './js/app.js', './js/ai.js', './js/pages.js', './manifest.json', './icon.png', './assets/icon-512.png', './assets/apple-touch-icon.png', './assets/splash.jpg'];
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((a) => c.add(new Request(a, { cache: 'reload' })).catch(() => {}))))); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  // Ağ öncelikli: yeni sürümler hemen gelir, çevrimdışıyken önbellek kullanılır
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('./index.html'))));
+/* FREQUENCY offline cache */
+const CACHE = 'frequency-v6-' + self.registration.scope;
+const ASSETS = ['./', './index.html', './css/style.css', './js/data.js', './js/store.js', './js/audio.js', './js/synth.js', './js/viz.js', './js/app.js', './js/ai.js', './js/pages.js', './js/journal.js', './manifest.json', './icon.png', './assets/icon-512.png', './assets/apple-touch-icon.png', './assets/splash.jpg'];
+const media = 'frequency-audio-' + self.registration.scope;
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' })));
+  await self.skipWaiting();
+})()));
+
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (!/^frequency-v[1-5]$/.test(key)) continue;
+    const old = await caches.open(key);
+    for (const request of await old.keys()) {
+      if (request.url.startsWith(self.registration.scope)) await old.delete(request);
+    }
+    if (!(await old.keys()).length) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
+
+const shell = new Set(ASSETS.map(path => new URL(path, self.registration.scope).pathname));
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope) || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (req.url.startsWith(self.registration.scope + 'sounds/') && url.pathname.endsWith('.mp3')) {
+    event.respondWith(caches.match(req, { cacheName: media }).then(hit => hit || fetch(req)));
+    return;
+  }
+  if (!shell.has(url.pathname)) return;
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(req, { cache: 'no-cache' });
+      if (response.ok || response.status < 500) return response;
+    } catch {}
+    return await caches.match(req, { cacheName: CACHE, ignoreSearch: true }) || Response.error();
+  })());
 });

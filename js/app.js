@@ -440,10 +440,14 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
     $, $$, esc, ic, fmtHz, fmtTime, fmtDur, noteOf, resolve, cover, row, tile, colTile, section, q, qreg, waveSvg, timerBlock, slider, setRangeFill, toast, sheet, closeSheet, prompt2,
     play, togglePlay, isOn, isCur, layerName, layerSub, layerIcon, layerColors, layersHTML, mixBar, bandOf, waveName, recommend, forYou, AI, aiMixSheet, addLayerSheet, refreshLayerLists, refreshStates, setTimer, customTimer, openPlayer, saveCurrentMix, pushNotify, moodSheet, hash, needHeadphones, refreshTimerUI,
     render() {
-      const h = location.hash || '#/home', parts = h.slice(2).split('/').map(decodeURIComponent), name = parts[0] || 'home';
+      const h = location.hash || '#/home', parts = h.slice(2).split('/').map(part => {
+        try { return decodeURIComponent(part); } catch { return ''; }
+      });
+      const name = Object.prototype.hasOwnProperty.call(this.pages, parts[0]) ? parts[0] : 'home';
       const fn = this.pages[name] || this.pages.home;
       if (this.page && this.page.unmount) try { this.page.unmount(); } catch (e) {}
       Viz.clearPage();
+      for (const id of Object.keys(qreg)) delete qreg[id];
       const out = fn(parts.slice(1)) || {}; out.name = name; this.page = out;
       const v = $('#view'); v.innerHTML = `<div class="page">${out.html || ''}</div>`; v.scrollTop = 0;
       $$('input[type=range]', v).forEach(setRangeFill);
@@ -527,7 +531,7 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
   let lastTick = Date.now();
   setInterval(() => {
     const now = Date.now(), dt = Math.min(60000, now - lastTick); lastTick = now;
-    if (Engine.state === 'playing' && Engine.session && Engine.layers.size) { Store.track(dt / 1000, Engine.session, Engine.getLayers()); Store.setLast(Engine.session, Engine.getLayers()); }
+    if (Engine.state === 'playing' && Engine.session && Engine.layers.size) { Store.track(dt / 1000, Engine.session, Engine.getLayers()); App.refreshJournal?.(); Store.setLast(Engine.session, Engine.getLayers()); }
   }, 5000);
 
   /* ---------- Açılış ---------- */
@@ -557,7 +561,7 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
       if (!Store.state.flags.safetyOk) setTimeout(() => safetySheet(ask), 400); else ask();
     };
     sp.addEventListener('click', hide); setTimeout(hide, 2700);
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 0));
 })();
