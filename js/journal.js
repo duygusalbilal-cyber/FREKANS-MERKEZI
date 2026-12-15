@@ -97,7 +97,7 @@
     const { signal } = controller;
     return {
       html: header('Çevrimdışı sesler') + `<div class="wrap jr"><section class="glass card-pad">
-        <h2>Ses arşivi</h2><p>${files.length} orijinal kayıt · Yaklaşık 27 MB</p>
+        <h2>Ses arşivi</h2><p>${files.length} orijinal kayıt · Yaklaşık 29 MB</p>
         <progress max="${files.length}" value="0"></progress><p role="status">Depolama kontrol ediliyor…</p>
         <button class="btn pri block" disabled></button>
         <small>Bu sayfadan ayrılırsan indirme durur. Kaldığın yerden devam edebilirsin. Tarayıcı, alan azaldığında kayıtları silebilir.</small>

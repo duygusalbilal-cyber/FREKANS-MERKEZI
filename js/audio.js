@@ -142,7 +142,8 @@
       const synth = () => this._generate(sound).then((data) => {
         const b = this.ctx.createBuffer(1, data.length, SR_GEN); b.getChannelData(0).set(data); return b;
       });
-      const p = meta.file ? this._loadFile(sound).catch((e) => { console.warn('Kayıt yüklenemedi, sentez kullanılıyor:', sound, e); if (window.FreqSynth || this.worker) return synth().catch(() => { throw e; }); throw e; }) : synth();
+      // Kayıt eksikse kullanıcının haberi olmadan yapay ses üretme.
+      const p = meta.file ? this._loadFile(sound) : synth();
       this.cache.set(sound, p);
       p.catch(() => this.cache.delete(sound));
       if (this.cache.size > CACHE_MAX) {
@@ -223,7 +224,14 @@
           }
           L.recorded = !!buf._real;
           L.loading = false; L.ready = true; fadeIn(); this.emit('layers');
-        }).catch((e) => { L.loading = false; L.error = true; console.error(e); this.emit('error', 'Ses üretilemedi: ' + (meta.name || def.id)); this.emit('layers'); });
+        }).catch((e) => {
+          if (!L.alive) return;
+          L.loading = false;
+          L.error = true;
+          console.warn(e);
+          this.emit('error', (meta.file ? 'Kayıt yüklenemedi. Bağlantını veya çevrimdışı arşivi kontrol et: ' : 'Ses üretilemedi: ') + (meta.name || def.id));
+          if (this.layers.get(L.key) === L) this.removeLayer(L.key);
+        });
       } else if (def.type === 'voice') {
         // Yapay zekâ anlatımı: bir kez çalar, bitince 'voiceend' olayı
         L.loading = true;

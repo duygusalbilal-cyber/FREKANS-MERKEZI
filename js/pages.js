@@ -179,11 +179,6 @@
     </div>`;
   }
   function refreshScards() { $$('.scard').forEach((c) => { const s = D.SOUND_MAP[c.dataset.sid]; const L = Engine.layers.get('s:' + s.id), on = !!L && L.enabled; c.classList.toggle('on', on);
-    if (s.file) {
-      const tag = c.querySelector('.tag'), fallback = L?.recorded === false;
-      tag.textContent = fallback ? 'Yedek sentez' : 'Gerçek kayıt';
-      tag.classList.toggle('sci', !fallback);
-    }
     c.querySelector('.sbtn').innerHTML = ic(on ? 'pause' : 'play'); const r = c.querySelector('input'); r.style.opacity = on ? 1 : 0.4; }); const mb = $('#natMix'); if (mb) { const n = Engine.getLayers().filter((l) => l.enabled).length; mb.hidden = !n; $('#natCount').textContent = n + ' ses aynı anda çalıyor'; } }
   A.actions.natToggle = (el) => {
     const id = el.dataset.id, k = 's:' + id, L = Engine.layers.get(k), vol = +((el.parentElement.querySelector('input') || {}).value || 50) / 100;
@@ -228,7 +223,7 @@
   };
   P.noise = ([type]) => {
     type = NOISE_INFO[type] ? type : 'pink'; const N = NOISE_INFO[type], c = D.CAT_MAP[type], ref = 's:' + type, k = 's:' + type, L = Engine.layers.get(k);
-    const nat = ['rain-light', 'ocean', 'fireplace', 'wind', 'stream', 'crickets'];
+    const nat = ['rain-calm', 'ocean', 'fireplace', 'wind', 'stream', 'crickets'];
     return {
       html: phead(N.t, N.d, c.colors, 'noise', '#/explore') + `<div class="wrap">
         <div class="seg" style="margin-bottom:16px">${['white', 'pink', 'brown'].map((t) => `<button class="${t === type ? 'on' : ''}" data-go="#/noise/${t}">${NOISE_INFO[t].t.split(' ')[0]}</button>`).join('')}</div>
@@ -537,10 +532,10 @@
   }
 
   const TEMPLATES = [
-    { n: 'Yağmurlu uyku', l: [{ type: 'sound', id: 'rain-light', vol: 0.5 }, { type: 'sound', id: 'ocean', vol: 0.25 }, { type: 'sound', id: 'pink', vol: 0.15 }, { type: 'tone', hz: 432, wave: 'sine', vol: 0.08, enabled: false, opt: true, label: '432 Hz (isteğe bağlı)' }] },
+    { n: 'Yağmurlu uyku', l: [{ type: 'sound', id: 'rain-calm', vol: 0.48 }, { type: 'sound', id: 'rain-drizzle', vol: 0.14 }, { type: 'tone', hz: 432, wave: 'sine', vol: 0.08, enabled: false, opt: true, label: '432 Hz (isteğe bağlı)' }] },
     { n: 'Orman meditasyonu', l: [{ type: 'sound', id: 'birds', vol: 0.35 }, { type: 'sound', id: 'wind', vol: 0.2 }, { type: 'sound', id: 'stream', vol: 0.35 }, { type: 'sound', id: 'piano', vol: 0.3 }] },
-    { n: 'Odaklanma', l: [{ type: 'sound', id: 'brown', vol: 0.45 }, { type: 'sound', id: 'rain-light', vol: 0.3 }, { type: 'sound', id: 'library', vol: 0.35 }] },
-    { n: 'Örnek oranlar', l: [{ type: 'sound', id: 'rain-light', vol: 0.5 }, { type: 'sound', id: 'ocean', vol: 0.25 }, { type: 'sound', id: 'wind', vol: 0.15 }, { type: 'tone', hz: 432, wave: 'sine', vol: 0.1 }] }
+    { n: 'Odaklanma', l: [{ type: 'sound', id: 'brown', vol: 0.45 }, { type: 'sound', id: 'rain-calm', vol: 0.3 }, { type: 'sound', id: 'library', vol: 0.35 }] },
+    { n: 'Örnek oranlar', l: [{ type: 'sound', id: 'rain-calm', vol: 0.5 }, { type: 'sound', id: 'ocean', vol: 0.25 }, { type: 'sound', id: 'wind', vol: 0.15 }, { type: 'tone', hz: 432, wave: 'sine', vol: 0.1 }] }
   ];
   A.actions.mixTpl = (el) => { const t = TEMPLATES[+el.dataset.i]; Engine.play({ ref: 'mix:tpl' + el.dataset.i, kind: 'mix', title: t.n, sub: 'Şablon karışım', icon: 'sliders', colors: ['#312e81', '#0e7490'], cat: 'mix', layers: JSON.parse(JSON.stringify(t.l)) }); };
   A.actions.mixStopAll = () => Engine.stop();
@@ -730,7 +725,7 @@
         ${section('Yapay zekâ görselleri', 'Kapaklar Pollinations ile üretilir ve cihazında önbelleğe alınır', null, `<div class="glass card-pad">
           <div class="setting"><div class="st"><b>Yapay zekâ kapak görselleri</b><small>${A.AI.get().pollinations ? 'Pollinations anahtarınla hızlı üretim' : 'Anahtarsız (yavaş: ~15 sn/görsel). Anahtar eklersen hızlanır.'} · Önbellekte: <span id="cvCount">${window.Covers ? Covers.count : 0}</span></small></div><button class="switch ${p.aiCovers !== false ? 'on' : ''}" data-act="cvToggle"></button></div>
           <div class="row" style="margin-top:10px"><button class="btn grow" data-act="cvAll">${ic('sparkle')} Tüm kapakları üret</button><button class="btn" data-act="cvTest">Test</button><button class="btn" data-act="cvClear">${ic('trash')}</button></div><p class="dim" id="cvProg" style="font-size:12px;margin-top:8px">${window.Covers ? `Bu oturum: ${Covers.stats.ok} hazır · ${Covers.queue.length + Covers.active} sırada · ${Covers.stats.fail} hata${Covers.stats.last ? ' · Son hata: ' + esc(Covers.stats.last) : ''}` : ''}</p></div>`)}
-        ${section('Ses kaynakları ve lisanslar', null, null, `<div class="glass card-pad prose" style="font-size:12.5px">${D.SOUNDS.filter((x) => x.file).length} ses gerçek kayıttır; diğerleri cihazda Web Audio ile sentezlenir.<div style="margin-top:8px">${Object.entries(D.SOURCES).map(([k, v]) => `<div style="margin:6px 0"><b>${esc(D.SOUNDS.filter((x) => x.src === k).map((x) => x.name).join(', '))}</b><br>${esc(v.by)} · ${esc(v.lic)} · <a href="${v.url}" target="_blank" rel="noopener">kaynak</a></div>`).join('')}</div></div>`)}
+        ${section('Ses kaynakları ve lisanslar', null, null, `<div class="glass card-pad prose" style="font-size:12.5px">${D.SOUNDS.filter((x) => x.file).length} ses gerçek kayıttır; diğerleri cihazda Web Audio ile sentezlenir.<div style="margin-top:8px">${Object.entries(D.SOURCES).map(([k, v]) => `<div style="margin:6px 0"><b>${esc(D.SOUNDS.filter((x) => x.src === k).map((x) => x.name).join(', '))}</b><br>${esc(v.by)} · ${v.lic === 'CC BY-SA 4.0' ? '<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>' : esc(v.lic)} · <a href="${v.url}" target="_blank" rel="noopener">kaynak</a></div>`).join('')}</div></div>`)}
         ${section('Veriler', 'Tüm veriler bu cihazda saklanır (localStorage + IndexedDB)', null, `<div class="row"><button class="btn grow" data-act="exportData">${ic('download')} Dışa aktar</button><button class="btn danger grow" data-act="resetData">${ic('trash')} Sıfırla</button></div>`)}
         <div class="note" style="margin-top:16px">${ic('info')}<span><b>iPhone / Android'de arka plan sesi:</b> Uygulama içinde sayfa değiştirdiğinde ses kesilmez. Ekran kilitlendiğinde veya başka uygulamaya geçildiğinde tarayıcılar sesi durdurabilir; FREQUENCY bunu en aza indirmek için oynatma oturumu ve kilit ekranı kontrollerini (Media Session) kullanır. En iyi sonuç için Safari'de <b>Paylaş › Ana Ekrana Ekle</b> ile uygulama olarak aç ve sessiz modu kapat.</span></div>
         <p class="dim" style="text-align:center;font-size:11px;margin:22px 0 6px">FREQUENCY 1.1 · Gerçek kayıtlar + Web Audio sentezi · Bu bir tıbbi cihaz değildir</p>

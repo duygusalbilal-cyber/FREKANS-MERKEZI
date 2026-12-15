@@ -141,7 +141,7 @@
 
   /* ================= GEMINI SESLİ REHBERLİ MEDİTASYON ================= */
   const VOICES = [{ id: 'Kore', n: 'Kore · sakin, kadın' }, { id: 'Aoede', n: 'Aoede · yumuşak, kadın' }, { id: 'Charon', n: 'Charon · derin, erkek' }, { id: 'Orus', n: 'Orus · sıcak, erkek' }];
-  const BGS = [{ id: 'rain', n: 'Hafif yağmur', l: [{ type: 'sound', id: 'rain-light', vol: 0.32 }] }, { id: 'ocean', n: 'Okyanus', l: [{ type: 'sound', id: 'ocean', vol: 0.3 }] }, { id: 'bowls', n: 'Çanaklar', l: [{ type: 'sound', id: 'bowls', vol: 0.25 }, { type: 'sound', id: 'drone', vol: 0.12 }] }, { id: 'forest', n: 'Orman', l: [{ type: 'sound', id: 'forest', vol: 0.28 }] }, { id: 'fire', n: 'Şömine', l: [{ type: 'sound', id: 'fireplace', vol: 0.3 }] }, { id: 'none', n: 'Sessiz', l: [] }];
+  const BGS = [{ id: 'rain', n: 'Sakin yağmur', l: [{ type: 'sound', id: 'rain-calm', vol: 0.32 }] }, { id: 'ocean', n: 'Okyanus', l: [{ type: 'sound', id: 'ocean', vol: 0.3 }] }, { id: 'bowls', n: 'Çanaklar', l: [{ type: 'sound', id: 'bowls', vol: 0.25 }, { type: 'sound', id: 'drone', vol: 0.12 }] }, { id: 'forest', n: 'Orman', l: [{ type: 'sound', id: 'forest', vol: 0.28 }] }, { id: 'fire', n: 'Şömine', l: [{ type: 'sound', id: 'fireplace', vol: 0.3 }] }, { id: 'none', n: 'Sessiz', l: [] }];
   const voiceBufs = new Map();
 
   async function geminiTTS(text, voice) {

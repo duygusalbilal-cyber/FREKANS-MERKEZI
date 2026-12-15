@@ -3,7 +3,7 @@
 Uyku, rahatlama, meditasyon, odaklanma ve ders çalışma için kapsamlı bir **frekans ve ses merkezi**. Saf HTML5 + CSS3 + JavaScript, Web Audio API.
 
 ## Özellikler
-- **60 ses**: 43'ü gerçek doğa/ortam kaydı (`sounds/`, CC0 / Pixabay / CC BY / kamu malı — lisanslar uygulamada Profil › Ses kaynakları bölümünde ve aşağıda); diğerleri (müzik, piyano, çanaklar, beyaz/pembe/kahverengi gürültü, nefes dalgaları) Web Worker içinde prosedürel sentezlenir. Kayıt yüklenemezse sentez yedeğe geçer.
+- **61 ses**: 45'i gerçek doğa/ortam kaydı (`sounds/`, CC0 / Pixabay / CC BY / CC BY-SA / kamu malı — lisanslar uygulamada Profil › Ses kaynakları bölümünde ve aşağıda); diğerleri (müzik, piyano, çanaklar, beyaz/pembe/kahverengi gürültü, nefes dalgaları) Web Worker içinde prosedürel sentezlenir. Bir kayıt yüklenemezse oynatıcı hata mesajı gösterir.
 - **Hazır profiller ve 17 koleksiyon**: Uyku merkezi, Rahatlama, Stres, Odaklanma, Ders çalışma, Meditasyon, Enerji, Zihinsel dinlenme.
 - **Akıllı ses karıştırma stüdyosu**: katman ekle/çıkar, aç/kapat, ayrı seviye, oran çubuğu, isimlendirip kaydetme.
 - **Frekans oluşturucu**: 1–20.000 Hz, logaritmik kaydırıcı, manuel giriş, 4 dalga biçimi, denge, kişisel koleksiyon.
@@ -31,3 +31,11 @@ iOS Safari'de ses ilk dokunuşla başlatılır, `navigator.audioSession = 'playb
 ## Ses lisansları
 - Moodist ses kütüphanesi (github.com/remvze/moodist): Pixabay İçerik Lisansı / CC0
 - Blanket (github.com/rafaelmardojai/blanket): Okyanus — Luftrum (CC BY), Gök gürültülü yağmur — Digifish music (CC BY), Dere — gluckose (CC0), Orman — kvgarlic (CC0), Gece ormanı — Lisa Redfern (kamu malı), Şömine — ezwa (kamu malı)
+
+
+### Yeni yağmur kayıtları
+
+- [Calm rain](https://commons.wikimedia.org/wiki/File:Calm_rain.wav) — Zuvji, 2021. 02:55–03:57 arasındaki bölümden düşük frekanslar ve tizler yumuşatılarak MP3 oluşturuldu (`rain-calm.mp3`).
+- [Sound of light rainfall](https://commons.wikimedia.org/wiki/File:Sound_of_light_rainfall.ogg) — Mijesty, 2023. 00:09–00:35 arasındaki bölümden rüzgâr uğultusu ve tizler azaltılarak MP3 oluşturuldu (`rain-drizzle.mp3`).
+
+Bu iki kaydın özgün ve düzenlenmiş sürümleri [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisansı altındadır.

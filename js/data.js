@@ -15,6 +15,8 @@
   /* ---------- Ses kütüphanesi (hepsi cihazda sentezlenir) ---------- */
   // file: gerçek kayıt (sounds/*.mp3). file yoksa ses cihazda sentezlenir. art: kapak görseli sahnesi (Pollinations)
   const SOUNDS = [
+    { id: 'rain-calm', name: 'Sakin yağmur', group: 'rain', icon: 'rain', file: 1, src: 'calm', art: 'calm rain in a blue garden at dusk', desc: 'Yumuşak, aralıklı damlalar ve uzakta yağmur.' },
+    { id: 'rain-drizzle', name: 'İnce çiseleme', group: 'rain', icon: 'rain', file: 1, src: 'drizzle', art: 'delicate raindrops on wet leaves', desc: 'Yakından duyulan küçük damlalar ve hafif su akışı.' },
     { id: 'rain-light', name: 'Hafif yağmur', group: 'rain', icon: 'rain', file: 1, src: 'M', art: 'gentle rain falling at night, wet leaves, soft bokeh', desc: 'Yumuşak, düzenli çiseleyen yağmur.' },
     { id: 'rain-heavy', name: 'Şiddetli yağmur', group: 'rain', icon: 'rain', file: 1, src: 'M', art: 'heavy rainstorm downpour at night', desc: 'Yoğun ve dolgun sağanak.' },
     { id: 'rain-window', name: 'Camda yağmur', group: 'rain', icon: 'window', file: 1, src: 'M', art: 'raindrops on a window glass at night, cozy room, city lights blurred', desc: 'İçeriden dinlenen, cama vuran damlalar.' },
@@ -76,6 +78,8 @@
     { id: 'brown', name: 'Kahverengi gürültü', group: 'noise', icon: 'noise', art: 'abstract deep amber and brown smoke waves', desc: 'Düşük frekanslar baskın (1/f²).' }
   ];
   const SOURCES = {
+    calm: { by: 'Zuvji — Calm rain (kesit, EQ ve MP3 dönüşümü)', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Calm_rain.wav' },
+    drizzle: { by: 'Mijesty — Sound of light rainfall (kesit, EQ ve MP3 dönüşümü)', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Sound_of_light_rainfall.ogg' },
     M: { by: 'Moodist (remvze/moodist) ses kütüphanesi', lic: 'Pixabay İçerik Lisansı / CC0', url: 'https://github.com/remvze/moodist' },
     'B-storm': { by: 'Digifish music (Freesound #41739), düzenleme: Porrumentzio', lic: 'CC BY', url: 'https://freesound.org/people/digifishmusic/sounds/41739/' },
     'B-waves': { by: 'Luftrum (Freesound #48412), düzenleme: Porrumentzio', lic: 'CC BY', url: 'https://freesound.org/people/Luftrum/sounds/48412/' },
@@ -91,39 +95,39 @@
   /* ---------- Hazır profiller ---------- */
   const P = [
     // Uyku merkezi
-    { id: 'sleep-fall', name: 'Uykuya dalmak', icon: 'moon', colors: C.night, cats: ['sleep'], pop: 96, desc: 'Hafif yağmur, derin ambiyans ve pembe gürültüyle yavaşça gevşe.', layers: [s('rain-light', 0.5), s('drone', 0.22), s('pink', 0.12), bin(150, 2, 0.1, true, 'Delta binaural (2 Hz)')] },
-    { id: 'sleep-night', name: 'Gece boyunca rahatlatıcı sesler', icon: 'stars', colors: C.night, cats: ['sleep'], pop: 80, desc: 'Bütün gece sabit kalan sakin okyanus ve kahverengi gürültü.', layers: [s('ocean', 0.45), s('wind', 0.12), s('brown', 0.2), tone(174, 0.06, true)] },
-    { id: 'sleep-rain', name: 'Yağmur sesiyle uyumak', icon: 'rain', colors: C.rain, cats: ['sleep'], pop: 98, desc: 'Çatıya ve toprağa düşen yumuşak yağmur.', layers: [s('rain-light', 0.6), s('rain-roof', 0.22), tone(432, 0.07, true)] },
-    { id: 'sleep-ocean', name: 'Okyanus sesiyle uyumak', icon: 'waves', colors: C.water, cats: ['sleep'], pop: 90, desc: 'Yavaş okyanus dalgaları ve derin bir zemin.', layers: [s('ocean', 0.6), s('drone', 0.18), optS('pink', 0.18, 'Pembe gürültü')] },
+    { id: 'sleep-fall', name: 'Uykuya dalmak', icon: 'moon', colors: C.night, cats: ['sleep'], pop: 96, desc: 'Sakin yağmur ve uzakta esen rüzgâr.', layers: [s('rain-calm', 0.48), s('wind-open', 0.08), optS('pink', 0.12, 'Pembe gürültü'), bin(150, 2, 0.1, true, 'Delta binaural (2 Hz)')] },
+    { id: 'sleep-night', name: 'Gece boyunca rahatlatıcı sesler', icon: 'stars', colors: C.night, cats: ['sleep'], pop: 80, desc: 'Okyanus ve hafif rüzgâr. Kahverengi gürültü isteğe bağlı.', layers: [s('ocean', 0.45), s('wind-open', 0.08), optS('brown', 0.2, 'Kahverengi gürültü'), tone(174, 0.06, true)] },
+    { id: 'sleep-rain', name: 'Yağmur sesiyle uyumak', icon: 'rain', colors: C.rain, cats: ['sleep'], pop: 98, desc: 'Yumuşak yağmur ve yakından gelen damlalar.', layers: [s('rain-calm', 0.44), s('rain-drizzle', 0.14), tone(432, 0.07, true)] },
+    { id: 'sleep-ocean', name: 'Okyanus sesiyle uyumak', icon: 'waves', colors: C.water, cats: ['sleep'], pop: 90, desc: 'Yavaş okyanus dalgaları. Derin ton isteğe bağlı.', layers: [s('ocean', 0.6), optS('drone', 0.18, 'Derin ton'), optS('pink', 0.18, 'Pembe gürültü')] },
     { id: 'sleep-forest', name: 'Orman ambiyansıyla uyumak', icon: 'tree', colors: C.forest, cats: ['sleep'], pop: 74, desc: 'Gece ormanı, hafif rüzgâr ve cırcır böcekleri.', layers: [s('forest-night', 0.55), s('wind', 0.15), s('crickets', 0.18)] },
     { id: 'sleep-mind', name: 'Zihni dinlendirmek', icon: 'brain', colors: C.mind, cats: ['sleep', 'mind'], pop: 70, desc: 'Havadar dokular ve sakin su sesi.', layers: [s('atmos', 0.38), s('waterflow', 0.3), bin(200, 4, 0.1, true, 'Theta binaural (4 Hz)')] },
-    { id: 'sleep-calm', name: 'Gece sakinliği', icon: 'moon', colors: C.night, cats: ['sleep'], pop: 66, desc: 'Sessiz bir gecenin hafif dokusu.', layers: [s('night', 0.55), s('drone', 0.16)] },
+    { id: 'sleep-calm', name: 'Gece sakinliği', icon: 'moon', colors: C.night, cats: ['sleep'], pop: 66, desc: 'Sessiz bir gecenin hafif dokusu.', layers: [s('night', 0.55), optS('drone', 0.16, 'Derin ton')] },
     { id: 'sleep-fire', name: 'Şömine sesiyle uyumak', icon: 'flame', colors: C.fire, cats: ['sleep'], pop: 78, desc: 'Çıtırdayan şömine, camda yağmur.', layers: [s('fireplace', 0.6), s('rain-window', 0.18), s('wind', 0.08)] },
     { id: 'sleep-white', name: 'Beyaz gürültü', icon: 'noise', colors: C.noise, cats: ['sleep', 'white'], pop: 72, desc: 'Ortam seslerini maskelemek için düz beyaz gürültü.', layers: [s('white', 0.45)] },
     { id: 'sleep-pink', name: 'Pembe gürültü', icon: 'noise', colors: ['#9d174d', '#1e1b4b'], cats: ['sleep', 'pink'], pop: 76, desc: 'Beyaz gürültüden daha yumuşak, dengeli uyku gürültüsü.', layers: [s('pink', 0.5)] },
     { id: 'sleep-brown', name: 'Kahverengi gürültü', icon: 'noise', colors: ['#78350f', '#1c1917'], cats: ['sleep', 'brown'], pop: 82, desc: 'Derin, gürleyen ve tok uyku gürültüsü.', layers: [s('brown', 0.55)] },
-    { id: 'p-rainy-night', name: 'Yağmurlu Gece', icon: 'rain', colors: C.rain, cats: ['sleep'], featured: true, pop: 99, desc: 'Hafif yağmur, uzak gök gürültüsü ve yumuşak atmosfer.', layers: [s('rain-light', 0.55), s('thunder', 0.32), s('atmos', 0.16), tone(432, 0.06, true, '432 Hz frekans katmanı')] },
-    { id: 'p-ocean-sleep', name: 'Okyanus Uykusu', icon: 'waves', colors: C.water, cats: ['sleep'], featured: true, pop: 93, desc: 'Okyanus dalgaları, hafif rüzgâr ve derin ambiyans.', layers: [s('ocean', 0.55), s('wind', 0.14), s('drone', 0.22), optS('pink', 0.18, 'Pembe gürültü')] },
-    { id: 'p-forest-night', name: 'Orman Gecesi', icon: 'tree', colors: C.forest, cats: ['sleep'], featured: true, pop: 85, desc: 'Gece ormanı, rüzgâr, cırcır böcekleri ve uzak kuşlar.', layers: [s('forest-night', 0.45), s('wind', 0.14), s('crickets', 0.25), s('birds-far', 0.18)] },
-    { id: 'p-deep-rest', name: 'Derin Dinlenme', icon: 'moon', colors: ['#3b0764', '#0b1027'], cats: ['sleep', 'mind', 'stress'], featured: true, pop: 88, desc: 'Kahverengi gürültü, hafif yağmur ve sakin atmosfer.', layers: [s('brown', 0.42), s('rain-light', 0.3), s('atmos', 0.14)] },
+    { id: 'p-rainy-night', name: 'Yağmurlu Gece', icon: 'rain', colors: C.rain, cats: ['sleep'], featured: true, pop: 99, desc: 'Sakin yağmur ve uzaktan gelen gök gürültüsü.', layers: [s('rain-calm', 0.52), s('thunder', 0.11), tone(432, 0.06, true, '432 Hz frekans katmanı')] },
+    { id: 'p-ocean-sleep', name: 'Okyanus Uykusu', icon: 'waves', colors: C.water, cats: ['sleep'], featured: true, pop: 93, desc: 'Okyanus dalgaları ve hafif rüzgâr.', layers: [s('ocean', 0.55), s('wind-open', 0.09), optS('drone', 0.22, 'Derin ton'), optS('pink', 0.18, 'Pembe gürültü')] },
+    { id: 'p-forest-night', name: 'Orman Gecesi', icon: 'tree', colors: C.forest, cats: ['sleep'], featured: true, pop: 85, desc: 'Gece ormanı, rüzgâr, cırcır böcekleri ve uzak kuşlar.', layers: [s('forest-night', 0.45), s('wind-open', 0.09), s('crickets', 0.08), s('birds', 0.06)] },
+    { id: 'p-deep-rest', name: 'Derin Dinlenme', icon: 'moon', colors: ['#3b0764', '#0b1027'], cats: ['sleep', 'mind', 'stress'], featured: true, pop: 88, desc: 'Sakin yağmur. Ek atmosfer ve kahverengi gürültü isteğe bağlı.', layers: [optS('brown', 0.42, 'Kahverengi gürültü'), s('rain-calm', 0.3), optS('atmos', 0.14, 'Atmosfer')] },
 
     // Rahatlama & stres
-    { id: 'r-daily', name: 'Günlük rahatlama', icon: 'lotus', colors: C.med, cats: ['relax'], pop: 84, desc: 'Dere sesi, uzak kuşlar ve sıcak akorlar.', layers: [s('stream', 0.4), s('birds-far', 0.22), s('pad', 0.22)] },
+    { id: 'r-daily', name: 'Günlük rahatlama', icon: 'lotus', colors: C.med, cats: ['relax'], pop: 84, desc: 'Dere sesi ve uzaktan kuşlar. Akorlar isteğe bağlı.', layers: [s('stream', 0.4), s('birds', 0.12), optS('pad', 0.22, 'Akorlar')] },
     { id: 'r-quiet', name: 'Sessiz ortam', icon: 'sparkle', colors: C.mind, cats: ['relax', 'stress'], pop: 60, desc: 'Neredeyse sessiz; yalnızca yumuşak bir zemin.', layers: [s('pink', 0.14), s('atmos', 0.14)] },
     { id: 'r-nature', name: 'Doğa ile dinlenme', icon: 'tree', colors: C.forest, cats: ['relax', 'nature'], pop: 82, desc: 'Orman atmosferi ve dere.', layers: [s('forest', 0.5), s('stream', 0.28)] },
-    { id: 'r-rain', name: 'Yağmur sesi', icon: 'rain', colors: C.rain, cats: ['relax', 'stress'], pop: 91, desc: 'Sade ve sakin hafif yağmur.', layers: [s('rain-light', 0.6)] },
+    { id: 'r-rain', name: 'Yağmur sesi', icon: 'rain', colors: C.rain, cats: ['relax', 'stress'], pop: 91, desc: 'Sade ve sakin hafif yağmur.', layers: [s('rain-drizzle', 0.53)] },
     { id: 'r-sea', name: 'Deniz dalgaları', icon: 'waves', colors: C.water, cats: ['relax', 'stress', 'nature'], pop: 87, desc: 'Kıyıya vuran dalgalar.', layers: [s('beach', 0.6)] },
-    { id: 'r-forest', name: 'Orman atmosferi', icon: 'leaf', colors: C.forest, cats: ['relax', 'nature'], pop: 75, desc: 'Kuşlar, yapraklar ve rüzgâr.', layers: [s('forest', 0.6), s('leaves', 0.15)] },
+    { id: 'r-forest', name: 'Orman atmosferi', icon: 'leaf', colors: C.forest, cats: ['relax', 'nature'], pop: 75, desc: 'Kuşlar, yapraklar ve rüzgâr.', layers: [s('forest', 0.6), s('wind-open', 0.08)] },
     { id: 'r-piano', name: 'Hafif piyano', icon: 'piano', colors: C.music, cats: ['relax', 'stress'], pop: 79, desc: 'Sakin piyano, camda hafif yağmur.', layers: [s('piano', 0.55), s('rain-window', 0.14)] },
     { id: 'r-medmusic', name: 'Meditasyon müzikleri', icon: 'lotus', colors: C.med, cats: ['relax'], pop: 73, desc: 'Akorlar ve çanak vuruşları.', layers: [s('medmusic', 0.55)] },
     { id: 'r-breath', name: 'Nefes egzersizi eşliğinde sesler', icon: 'breath', colors: C.water, cats: ['relax', 'stress'], breath: true, pop: 77, desc: '10 saniyelik dalga ritmi: dalga gelirken nefes al, çekilirken ver.', layers: [s('breathwaves', 0.5), s('drone', 0.18)] },
-    { id: 's-unwind', name: 'Gerginliği bırak', icon: 'leaf', colors: C.mind, cats: ['stress'], pop: 81, desc: 'Yağmur ve derin ambiyans, isteğe bağlı 396 Hz.', layers: [s('rain-light', 0.42), s('drone', 0.24), tone(396, 0.06, true)] },
+    { id: 's-unwind', name: 'Gerginliği bırak', icon: 'leaf', colors: C.mind, cats: ['stress'], pop: 81, desc: 'Sakin yağmur ve isteğe bağlı 396 Hz.', layers: [s('rain-calm', 0.42), optS('drone', 0.24, 'Derin ton'), tone(396, 0.06, true)] },
     { id: 's-evening', name: 'Akşam sakinliği', icon: 'moon', colors: C.night, cats: ['stress', 'relax'], pop: 68, desc: 'Gece atmosferi ve sakin piyano.', layers: [s('night', 0.4), s('piano', 0.35)] },
 
     // Odaklanma & ders
     { id: 'f-deep', name: 'Derin odaklanma', icon: 'target', colors: C.focus, cats: ['focus', 'study'], pop: 92, desc: 'Kahverengi gürültü; dikkat dağıtan sesleri maskeler.', layers: [s('brown', 0.5), bin(220, 10, 0.08, true, 'Alpha binaural (10 Hz)'), bin(220, 16, 0.08, true, 'Beta binaural (16 Hz)')] },
-    { id: 'f-library', name: 'Kütüphane ortamı', icon: 'book', colors: ['#334155', '#0f172a'], cats: ['focus', 'study'], pop: 86, desc: 'Sessiz oda tonu, sayfa sesleri.', layers: [s('library', 0.55), s('pink', 0.08), bin(200, 10, 0.08, true, 'Alpha binaural (10 Hz)')] },
-    { id: 'f-rain', name: 'Yağmur altında çalışma', icon: 'rain', colors: C.rain, cats: ['focus', 'study'], pop: 90, desc: 'Camda yağmur, hafif oda tonu.', layers: [s('rain-window', 0.5), s('rain-light', 0.25), s('brown', 0.12), bin(220, 14, 0.08, true, 'Beta binaural (14 Hz)')] },
+    { id: 'f-library', name: 'Kütüphane ortamı', icon: 'book', colors: ['#334155', '#0f172a'], cats: ['focus', 'study'], pop: 86, desc: 'Sessiz oda tonu, sayfa sesleri.', layers: [s('library', 0.55), optS('pink', 0.08, 'Pembe gürültü'), bin(200, 10, 0.08, true, 'Alpha binaural (10 Hz)')] },
+    { id: 'f-rain', name: 'Yağmur altında çalışma', icon: 'rain', colors: C.rain, cats: ['focus', 'study'], pop: 90, desc: 'Camda yağmur, hafif oda tonu.', layers: [s('rain-window', 0.14), s('rain-calm', 0.43), optS('brown', 0.12, 'Kahverengi gürültü'), bin(220, 14, 0.08, true, 'Beta binaural (14 Hz)')] },
     { id: 'f-white', name: 'Beyaz gürültü', icon: 'noise', colors: C.noise, cats: ['focus', 'white'], pop: 70, desc: 'Parlak, maskeleyici beyaz gürültü.', layers: [s('white', 0.4), bin(220, 10, 0.08, true, 'Alpha binaural (10 Hz)')] },
     { id: 'f-pink', name: 'Pembe gürültü', icon: 'noise', colors: ['#9d174d', '#1e1b4b'], cats: ['focus', 'pink', 'study'], pop: 74, desc: 'Dengeli pembe gürültü.', layers: [s('pink', 0.45), bin(220, 10, 0.08, true, 'Alpha binaural (10 Hz)')] },
     { id: 'f-brown', name: 'Kahverengi gürültü', icon: 'noise', colors: ['#78350f', '#1c1917'], cats: ['focus', 'brown', 'study'], pop: 88, desc: 'Derin ve tok kahverengi gürültü.', layers: [s('brown', 0.5), bin(220, 16, 0.08, true, 'Beta binaural (16 Hz)')] },
@@ -131,13 +135,13 @@
     { id: 'f-piano', name: 'Sakin piyano', icon: 'piano', colors: C.music, cats: ['focus', 'study'], pop: 80, desc: 'Arka planda dikkat çekmeyen piyano.', layers: [s('piano', 0.45), s('pink', 0.06), bin(220, 10, 0.07, true, 'Alpha binaural (10 Hz)')] },
 
     // Meditasyon
-    { id: 'm-morning', name: 'Sabah meditasyonu', icon: 'sun', colors: ['#0e7490', '#312e81'], cats: ['meditation'], pop: 76, desc: 'Kuşlar, dere ve havadar doku.', layers: [s('birds', 0.3), s('stream', 0.25), s('atmos', 0.22)] },
+    { id: 'm-morning', name: 'Sabah meditasyonu', icon: 'sun', colors: ['#0e7490', '#312e81'], cats: ['meditation'], pop: 76, desc: 'Kuşlar, dere ve havadar doku.', layers: [s('birds', 0.3), s('stream', 0.25), optS('atmos', 0.22, 'Atmosfer')] },
     { id: 'm-evening', name: 'Akşam meditasyonu', icon: 'moon', colors: C.night, cats: ['meditation'], pop: 71, desc: 'Cırcır böcekleri, derin ambiyans ve çanaklar.', layers: [s('crickets', 0.18), s('drone', 0.28), s('bowls', 0.3)] },
     { id: 'm-breath', name: 'Nefes meditasyonu', icon: 'breath', colors: C.water, cats: ['meditation'], breath: true, pop: 83, desc: 'Nefes dalgaları ile ritmik nefes.', layers: [s('breathwaves', 0.45), s('drone', 0.2)] },
     { id: 'm-silent', name: 'Sessiz meditasyon', icon: 'sparkle', colors: C.mind, cats: ['meditation'], pop: 58, desc: 'Çok düşük seviyede zemin; başta ve sonda çan.', layers: [s('pink', 0.1), s('drone', 0.08)] },
     { id: 'm-nature', name: 'Doğa meditasyonu', icon: 'tree', colors: C.forest, cats: ['meditation', 'nature'], pop: 74, desc: 'Orman, dere ve rüzgâr.', layers: [s('forest', 0.4), s('stream', 0.3), s('wind', 0.1)] },
     { id: 'm-bowls', name: 'Tibet çanakları', icon: 'bowl', colors: C.med, cats: ['meditation'], pop: 86, desc: 'Çınlayan çanaklar ve derin zemin.', layers: [s('bowls', 0.6), s('drone', 0.14)] },
-    { id: 'm-water', name: 'Su sesleri', icon: 'drop', colors: C.water, cats: ['meditation', 'nature'], pop: 70, desc: 'Şırıldayan su ve dere.', layers: [s('waterflow', 0.4), s('stream', 0.3)] },
+    { id: 'm-water', name: 'Su sesleri', icon: 'drop', colors: C.water, cats: ['meditation', 'nature'], pop: 70, desc: 'Şırıldayan su ve dere.', layers: [s('river', 0.17), s('stream', 0.42)] },
     { id: 'm-piano', name: 'Hafif piyano', icon: 'piano', colors: C.music, cats: ['meditation'], pop: 69, desc: 'Piyano ve havadar doku.', layers: [s('piano', 0.5), s('atmos', 0.14)] },
     { id: 'm-atmos', name: 'Atmosferik müzik', icon: 'music', colors: C.music, cats: ['meditation', 'mind'], pop: 72, desc: 'Yavaş akorlar.', layers: [s('pad', 0.55)] },
     { id: 'm-theta', name: 'Theta binaural sesleri', icon: 'headphones', colors: C.med, cats: ['meditation'], headphones: true, pop: 79, desc: '6 Hz fark (theta aralığı), yumuşak atmosferle. Kulaklık gerekir.', layers: [bin(200, 6, 0.28), s('atmos', 0.18)] },
@@ -154,7 +158,7 @@
     { id: 'z-cloud', name: 'Bulutların arasında', icon: 'cloud', colors: C.air, cats: ['mind'], pop: 64, desc: 'Rüzgâr ve sıcak akorlar.', layers: [s('wind', 0.22), s('pad', 0.35)] },
     { id: 'z-cave', name: 'Mağara sessizliği', icon: 'cave', colors: ['#1f2937', '#0b0f1a'], cats: ['mind'], pop: 55, desc: 'Yankılanan damlalar.', layers: [s('cave', 0.55)] },
     { id: 'z-snow', name: 'Karlı kulübe', icon: 'snow', colors: ['#1e40af', '#1c0f1f'], cats: ['mind'], pop: 67, desc: 'Dışarıda kar fırtınası, içeride şömine.', layers: [s('snowstorm', 0.25), s('fireplace', 0.4)] },
-    { id: 'z-alpha', name: 'Alpha dinlenme', icon: 'headphones', colors: C.mind, cats: ['mind', 'relax'], headphones: true, pop: 69, desc: '10 Hz fark (alpha aralığı) ve hafif yağmur. Kulaklık gerekir.', layers: [bin(200, 10, 0.24), s('rain-light', 0.3)] },
+    { id: 'z-alpha', name: 'Alpha dinlenme', icon: 'headphones', colors: C.mind, cats: ['mind', 'relax'], headphones: true, pop: 69, desc: '10 Hz fark (alpha aralığı) ve hafif yağmur. Kulaklık gerekir.', layers: [bin(200, 10, 0.24), s('rain-calm', 0.3)] },
 
     // Doğa
     { id: 'field-dawn', name: 'Şafakta orman', icon: 'tree', colors: C.forest, cats: ['nature'], pop: 0, desc: 'Orman uğultusunun içinde kuşlar ve uzakta akan bir dere.', layers: [s('forest', .47), s('birds', .23), s('stream', .13)] },
@@ -166,10 +170,10 @@
     { id: 'n-storm', name: 'Fırtına', icon: 'storm', colors: C.rain, cats: ['nature'], pop: 65, desc: 'Gök gürültülü sağanak ve rüzgâr.', layers: [s('rain-thunder', 0.6), s('wind-open', 0.18)] },
 
     // Gerçek kayıtlarla yeni profiller
-    { id: 'x-tent', name: 'Çadırda yağmurlu gece', icon: 'rain', colors: C.forest, cats: ['sleep', 'nature'], pop: 89, desc: 'Çadırın üzerinde yağmur, uzakta kamp ateşi ve cırcır böcekleri.', layers: [s('rain-tent', 0.55), s('campfire', 0.18), s('crickets', 0.12)] },
+    { id: 'x-tent', name: 'Çadırda yağmurlu gece', icon: 'rain', colors: C.forest, cats: ['sleep', 'nature'], pop: 89, desc: 'Çadırda yağmur ve uzakta cırcır böcekleri. Kamp ateşi isteğe bağlı.', layers: [s('rain-tent', 0.15), s('rain-calm', 0.38), optS('campfire', 0.1, 'Kamp ateşi'), s('crickets', 0.05)] },
     { id: 'x-cat', name: 'Kedi ve şömine', icon: 'heart', colors: C.fire, cats: ['sleep', 'relax'], pop: 84, desc: 'Mırlayan kedi, çıtırdayan şömine, camda yağmur.', layers: [s('cat', 0.4), s('fireplace', 0.4), s('rain-window', 0.2)] },
     { id: 'x-train', name: 'Gece treni', icon: 'moon', colors: C.night, cats: ['sleep', 'focus'], pop: 80, desc: 'Ritmik tren yolculuğu ve camda yağmur.', layers: [s('train', 0.5), s('rain-window', 0.22)] },
-    { id: 'x-cafe', name: 'Yağmurlu kafe', icon: 'home', colors: ['#78350f', '#1e1b4b'], cats: ['focus', 'study'], pop: 87, desc: 'Kafe uğultusu, dışarıda yağmur. Odaklanmak için sosyal bir arka plan.', layers: [s('cafe', 0.45), s('rain-light', 0.25), bin(220, 14, 0.07, true, 'Beta binaural (14 Hz)')] },
+    { id: 'x-cafe', name: 'Yağmurlu kafe', icon: 'home', colors: ['#78350f', '#1e1b4b'], cats: ['focus', 'study'], pop: 87, desc: 'Kafe uğultusu, dışarıda yağmur. Odaklanmak için sosyal bir arka plan.', layers: [s('cafe', 0.45), s('rain-calm', 0.25), bin(220, 14, 0.07, true, 'Beta binaural (14 Hz)')] },
     { id: 'x-harbour', name: 'Liman sabahı', icon: 'sun', colors: C.water, cats: ['energy', 'relax', 'nature'], pop: 74, desc: 'Martılar, kıyı dalgaları ve rüzgâr çanları.', layers: [s('seagulls', 0.3), s('beach', 0.45), s('wind-chimes', 0.2)] },
     { id: 'x-deep', name: 'Balinalarla derinlik', icon: 'waves', colors: ['#0c4a6e', '#0b1027'], cats: ['mind', 'sleep'], pop: 77, desc: 'Su altı ambiyansı ve uzak balina şarkıları.', layers: [s('underwater', 0.45), s('whale', 0.35)] },
     { id: 'x-temple', name: 'Tapınak sabahı', icon: 'bowl', colors: C.med, cats: ['meditation'], pop: 82, desc: 'Tapınak ambiyansı, gerçek şarkı söyleyen çanak ve kuşlar.', layers: [s('temple', 0.4), s('singing-bowl', 0.35), s('birds', 0.15)] },
@@ -177,15 +181,15 @@
     { id: 'x-pond', name: 'Gece göleti', icon: 'moon', colors: C.night, cats: ['sleep', 'nature'], pop: 72, desc: 'Kurbağalar, baykuş ve gece ormanı.', layers: [s('frog', 0.4), s('owl', 0.2), s('forest-night', 0.3)] },
     { id: 'x-desk', name: 'Gece mesaisi', icon: 'book', colors: ['#334155', '#0f172a'], cats: ['focus', 'study'], pop: 76, desc: 'Klavye, saat tik-takı ve plak cızırtısı.', layers: [s('keyboard', 0.25), s('clock', 0.15), s('vinyl', 0.3), s('rain-window', 0.15)] },
     // Gürültü varyasyonları
-    { id: 'w-rain', name: 'Beyaz gürültü + yağmur', icon: 'noise', colors: C.noise, cats: ['white'], pop: 62, desc: 'Beyaz gürültü ile hafif yağmur.', layers: [s('white', 0.3), s('rain-light', 0.4)] },
+    { id: 'w-rain', name: 'Beyaz gürültü + yağmur', icon: 'noise', colors: C.noise, cats: ['white'], pop: 62, desc: 'Beyaz gürültü ile hafif yağmur.', layers: [s('white', 0.3), s('rain-calm', 0.4)] },
     { id: 'w-sea', name: 'Beyaz gürültü + deniz', icon: 'noise', colors: C.noise, cats: ['white'], pop: 58, desc: 'Beyaz gürültü ile sahil dalgaları.', layers: [s('white', 0.28), s('beach', 0.4)] },
-    { id: 'pk-rain', name: 'Pembe gürültü + yağmur', icon: 'noise', colors: ['#9d174d', '#1e1b4b'], cats: ['pink'], pop: 66, desc: 'Pembe gürültü ile hafif yağmur.', layers: [s('pink', 0.35), s('rain-light', 0.4)] },
+    { id: 'pk-rain', name: 'Pembe gürültü + yağmur', icon: 'noise', colors: ['#9d174d', '#1e1b4b'], cats: ['pink'], pop: 66, desc: 'Pembe gürültü ile hafif yağmur.', layers: [s('pink', 0.35), s('rain-calm', 0.4)] },
     { id: 'pk-ocean', name: 'Pembe gürültü + okyanus', icon: 'noise', colors: ['#9d174d', '#1e1b4b'], cats: ['pink'], pop: 63, desc: 'Pembe gürültü ile okyanus.', layers: [s('pink', 0.32), s('ocean', 0.45)] },
     { id: 'br-fire', name: 'Kahverengi gürültü + şömine', icon: 'noise', colors: ['#78350f', '#1c1917'], cats: ['brown'], pop: 64, desc: 'Derin gürültü ve şömine.', layers: [s('brown', 0.4), s('fireplace', 0.35)] },
-    { id: 'br-rain', name: 'Kahverengi gürültü + yağmur', icon: 'noise', colors: ['#78350f', '#1c1917'], cats: ['brown'], pop: 70, desc: 'Derin gürültü ve hafif yağmur.', layers: [s('brown', 0.4), s('rain-light', 0.35)] },
+    { id: 'br-rain', name: 'Kahverengi gürültü + yağmur', icon: 'noise', colors: ['#78350f', '#1c1917'], cats: ['brown'], pop: 70, desc: 'Derin gürültü ve hafif yağmur.', layers: [s('brown', 0.4), s('rain-calm', 0.35)] },
 
     // Frekans koleksiyonları
-    { id: 'hz432-rain', name: '432 Hz + Yağmur', icon: 'sine', colors: ['#4338ca', '#0b1027'], cats: ['relax'], hz: 432, pop: 83, desc: 'Hafif yağmur üzerinde düşük seviyede 432 Hz.', layers: [s('rain-light', 0.45), tone(432, 0.1)] },
+    { id: 'hz432-rain', name: '432 Hz + Yağmur', icon: 'sine', colors: ['#4338ca', '#0b1027'], cats: ['relax'], hz: 432, pop: 83, desc: 'Hafif yağmur üzerinde düşük seviyede 432 Hz.', layers: [s('rain-calm', 0.45), tone(432, 0.1)] },
     { id: 'hz432-ocean', name: '432 Hz + Okyanus', icon: 'sine', colors: ['#0e7490', '#1e1b4b'], cats: ['relax'], hz: 432, pop: 78, desc: 'Okyanus dalgaları ve 432 Hz.', layers: [s('ocean', 0.45), tone(432, 0.1)] },
     { id: 'hz432-pad', name: '432 Hz + Atmosfer', icon: 'sine', colors: C.music, cats: ['meditation'], hz: 432, pop: 72, desc: 'Akorlar ve 432 Hz ton.', layers: [s('pad', 0.4), tone(432, 0.1)] },
     { id: 'hz528-sleep', name: '528 Hz + Gece', icon: 'sine', colors: ['#0d9488', '#0b0b25'], cats: ['sleep'], hz: 528, pop: 76, desc: 'Gece atmosferi ve çok düşük seviyede 528 Hz.', layers: [s('night', 0.45), tone(528, 0.07)] },
@@ -257,7 +261,7 @@
   /* ---------- Koleksiyonlar ---------- */
   const COLLECTIONS = [
     { id: 'c-deep-sleep', name: 'Derin Uyku', icon: 'moon', colors: ['#4c1d95', '#0b0b25'], desc: 'Uzun ve kesintisiz uyku için en derin sesler.', items: ['p:p-deep-rest', 'p:sleep-fall', 'p:sleep-brown', 'p:p-ocean-sleep', 'f:174'] },
-    { id: 'c-rainy-night', name: 'Yağmurlu Gece', icon: 'rain', colors: ['#1e3a8a', '#0b1027'], desc: 'Her türlü yağmur: cam, çatı, gök gürültüsü.', items: ['p:p-rainy-night', 'p:sleep-rain', 's:rain-window', 's:rain-roof', 's:rain-thunder'] },
+    { id: 'c-rainy-night', name: 'Yağmurlu Gece', icon: 'rain', colors: ['#1e3a8a', '#0b1027'], desc: 'Çiseleme, camda yağmur ve gök gürültüsü.', items: ['p:p-rainy-night', 'p:sleep-rain', 's:rain-calm', 's:rain-drizzle', 's:rain-window', 's:rain-thunder'] },
     { id: 'c-ocean', name: 'Okyanus Yolculuğu', icon: 'waves', colors: ['#0e7490', '#0b1a3a'], desc: 'Kıyıdan açık denize dalga sesleri.', items: ['p:sleep-ocean', 's:ocean', 's:beach', 'p:hz432-ocean', 'p:r-breath'] },
     { id: 'c-forest', name: 'Ormanın Sessizliği', icon: 'tree', colors: ['#15803d', '#0b1d1a'], desc: 'Gündüzden geceye orman atmosferi.', items: ['p:p-forest-night', 's:forest', 's:birds', 'p:r-forest', 'p:n-river'] },
     { id: 'c-fireside', name: 'Şömine Başında', icon: 'flame', colors: ['#c2410c', '#1c0f1f'], desc: 'Çıtırdayan ateşin sıcaklığı.', items: ['p:sleep-fire', 's:fireplace', 'p:z-snow', 'p:n-camp', 'p:br-fire'] },
