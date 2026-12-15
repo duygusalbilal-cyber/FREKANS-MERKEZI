@@ -7,6 +7,57 @@
   const CACHE_MAX = 8;
   const WAVE_TRIM = { sine: 1, triangle: 0.8, square: 0.32, sawtooth: 0.38 };
 
+  // Kazanç değişirken mevcut rampayı kesmek, kısa bir seviye sıçraması yaratabilir.
+  function hold(param, t) {
+    if (param.cancelAndHoldAtTime) return param.cancelAndHoldAtTime(t);
+    const v = param.value;
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(v, t);
+  }
+
+  // Her iki kanala aynı kazancı uygula. Ani tepeleri örnekleri kırpmadan önce karşıla.
+  function balanceRecording(buffer) {
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+    const n = buffer.length, count = Math.max(1, Math.ceil(buffer.duration / .01));
+    const peaks = new Float32Array(count);
+    let energy = 0;
+    for (let b = 0; b < count; b++) {
+      const start = Math.floor(b * n / count), end = Math.floor((b + 1) * n / count);
+      let peak = 0;
+      for (const a of channels) {
+        for (let i = start; i < end; i++) {
+          energy += a[i] * a[i];
+          peak = Math.max(peak, Math.abs(a[i]));
+        }
+      }
+      peaks[b] = peak;
+    }
+    const rms = Math.sqrt(energy / (n * channels.length));
+    const base = Math.min(3, .085 / Math.max(rms, 1e-6));
+    // Döngünün iki ucunda da aynı zarf. Yaklaşık 30 ms ön hazırlık, 220 ms toparlanma.
+    const gain = new Float64Array(count);
+    for (let b = 0; b < count; b++) {
+      const peak = Math.max(peaks[b], peaks[(b + count - 1) % count]);
+      gain[b] = Math.min(base, .90 / Math.max(peak, 1e-6));
+    }
+    for (const step of [-1, 1]) {
+      const speed = base / (step < 0 ? 3 : 22);
+      for (let j = 0; j < count * 2; j++) {
+        const b = step > 0 ? j % count : count - 1 - j % count;
+        gain[b] = Math.min(gain[b], gain[(b + count - step) % count] + speed);
+      }
+    }
+    for (let b = 0; b < count; b++) {
+      const start = Math.floor(b * n / count), end = Math.floor((b + 1) * n / count);
+      const delta = gain[(b + 1) % count] - gain[b];
+      for (let i = start; i < end; i++) {
+        const x = (i - start) / (end - start);
+        const g = gain[b] + delta * x * x * (3 - 2 * x);
+        for (let c = 0; c < channels.length; c++) channels[c][i] *= g;
+      }
+    }
+  }
+
   const Engine = {
     ctx: null, bus: null, fadeGain: null, master: null, limiter: null, analyser: null, analyserL: null, analyserR: null,
     layers: new Map(), cache: new Map(), pending: new Map(), worker: null, reqId: 0,
@@ -94,10 +145,12 @@
       const p = meta.file ? this._loadFile(sound).catch((e) => { console.warn('Kayıt yüklenemedi, sentez kullanılıyor:', sound, e); if (window.FreqSynth || this.worker) return synth().catch(() => { throw e; }); throw e; }) : synth();
       this.cache.set(sound, p);
       p.catch(() => this.cache.delete(sound));
-      while (this.cache.size > CACHE_MAX) {
-        const k = this.cache.keys().next().value;
-        if ([...this.layers.values()].some((l) => l.def.type === 'sound' && l.def.id === k)) { this.cache.set(k, this.cache.get(k)); this.cache.delete(k); break; }
-        this.cache.delete(k);
+      if (this.cache.size > CACHE_MAX) {
+        const active = new Set(this.getLayers().map(l => l.def.id));
+        for (const id of this.cache.keys()) {
+          if (this.cache.size <= CACHE_MAX) break;
+          if (id !== sound && !active.has(id)) this.cache.delete(id);
+        }
       }
       return p;
     },
@@ -107,17 +160,23 @@
         .then((ab) => new Promise((res, rej) => { const pr = this.ctx.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej); }))
         .then((src) => {
           const sr = src.sampleRate, ch = src.numberOfChannels, len = Math.min(src.length, Math.floor(sr * 62)), F = Math.min(Math.floor(sr * 2), Math.floor(len / 4)), n = len - F; // bellek için en fazla ~60 sn
-          const out = this.ctx.createBuffer(ch, n, sr); let sum = 0, peak = 0;
+          const out = this.ctx.createBuffer(ch, n, sr);
           for (let c = 0; c < ch; c++) {
             const a = src.getChannelData(c), o = out.getChannelData(c); o.set(a.subarray(0, n));
             for (let i = 0; i < F; i++) { const t = i / F; o[i] = a[i] * Math.sin(t * Math.PI / 2) + a[n + i] * Math.cos(t * Math.PI / 2); }
-            for (let i = 0; i < n; i += 7) { const v = o[i]; sum += v * v; if (Math.abs(v) > peak) peak = Math.abs(v); }
           }
-          const rms = Math.sqrt(sum / (ch * n / 7)) || 1e-6, g = Math.min(0.11 / rms, 4, (0.95 / (peak || 1)) * 3);
-          const soft = peak * g > 0.95, k = 0.6, r = 0.35;
-          for (let c = 0; c < ch; c++) { const o = out.getChannelData(c); for (let i = 0; i < n; i++) { const v = o[i] * g; if (soft) { const av = v < 0 ? -v : v; o[i] = av <= k ? v : (v < 0 ? -1 : 1) * (k + r * Math.tanh((av - k) / r)); } else o[i] = v; } }
+          balanceRecording(out);
           out._real = true; return out;
         });
+    },
+    recordingSoftness() {
+      return Math.max(0, Math.min(9, Number(Store.prefs().recordingSoftness ?? 3) || 0));
+    },
+    setRecordingSoftness(db) {
+      Store.setPref('recordingSoftness', db);
+      for (const layer of this.layers.values()) {
+        if (layer.shelf) layer.shelf.gain.setTargetAtTime(-this.recordingSoftness(), this.ctx.currentTime, .04);
+      }
     },
     preload(ids) { if (!this.ctx) return; ids.forEach((id) => this.getBuffer(id)); },
 
@@ -135,22 +194,34 @@
       const L = { key, def: Object.assign({}, def), gain: c.createGain(), nodes: [], enabled: def.enabled !== false, ready: false, alive: true };
       L.gain.gain.value = 0; L.gain.connect(this.bus);
       const target = () => (L.enabled ? L.def.vol : 0);
-      const fadeIn = () => { const t = c.currentTime; L.gain.gain.cancelScheduledValues(t); L.gain.gain.setValueAtTime(L.gain.gain.value, t); L.gain.gain.linearRampToValueAtTime(target(), t + 1.6); };
+      const fadeIn = () => { const t = c.currentTime; hold(L.gain.gain, t); L.gain.gain.linearRampToValueAtTime(target(), t + 1.6); };
       if (def.type === 'sound') {
         const meta = (window.FREQ_DATA && window.FREQ_DATA.SOUND_MAP[def.id]) || {};
         L.loading = true;
         this.getBuffer(def.id).then((buf) => {
           if (!L.alive) return;
+          // Yalnızca dosya kayıtlarının tizlerini yumuşat. Ton ve gürültü üreteçleri bağımsız kalır.
+          let destination = L.gain;
+          if (buf._real) {
+            const shelf = c.createBiquadFilter();
+            shelf.type = 'highshelf';
+            shelf.frequency.value = 6500;
+            shelf.gain.value = -this.recordingSoftness();
+            shelf.connect(L.gain);
+            L.nodes.push(shelf);
+            L.shelf = destination = shelf;
+          }
           const mono = !!meta.mono || !!buf._real, n = mono ? 1 : 2;
           for (let i = 0; i < n; i++) {
             const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
             if (!mono && i === 1) src.playbackRate.value = meta.music ? 1 : 0.987;
             const pan = c.createStereoPanner ? c.createStereoPanner() : null, g = c.createGain();
             g.gain.value = mono ? 1 : 0.62;
-            if (pan) { pan.pan.value = mono ? 0 : (i === 0 ? -0.55 : 0.55); src.connect(g); g.connect(pan); pan.connect(L.gain); } else { src.connect(g); g.connect(L.gain); }
+            if (pan) { pan.pan.value = mono ? 0 : (i === 0 ? -0.55 : 0.55); src.connect(g); g.connect(pan); pan.connect(destination); } else { src.connect(g); g.connect(destination); }
             src.start(c.currentTime + 0.02, i === 0 ? Math.random() * buf.duration * (buf._real ? 0.8 : 0.3) : buf.duration * (0.45 + Math.random() * 0.2));
             L.nodes.push(src, g); if (pan) L.nodes.push(pan);
           }
+          L.recorded = !!buf._real;
           L.loading = false; L.ready = true; fadeIn(); this.emit('layers');
         }).catch((e) => { L.loading = false; L.error = true; console.error(e); this.emit('error', 'Ses üretilemedi: ' + (meta.name || def.id)); this.emit('layers'); });
       } else if (def.type === 'voice') {
@@ -184,7 +255,7 @@
     },
     _killLayer(L, fade) {
       if (!L) return; L.alive = false; const c = this.ctx, t = c.currentTime; fade = fade == null ? 0.6 : fade;
-      L.gain.gain.cancelScheduledValues(t); L.gain.gain.setValueAtTime(L.gain.gain.value, t); L.gain.gain.linearRampToValueAtTime(0, t + fade);
+      hold(L.gain.gain, t); L.gain.gain.linearRampToValueAtTime(0, t + fade);
       setTimeout(() => { L.nodes.forEach((n) => { try { n.stop && n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); try { L.gain.disconnect(); } catch (e) {} }, fade * 1000 + 120);
     },
     addLayer(def, opts) {
@@ -203,12 +274,12 @@
     },
     toggleLayer(key, on) {
       const L = this.layers.get(key); if (!L) return; L.enabled = on == null ? !L.enabled : on; L.def.enabled = L.enabled;
-      const t = this.ctx.currentTime; L.gain.gain.cancelScheduledValues(t); L.gain.gain.setValueAtTime(L.gain.gain.value, t);
+      const t = this.ctx.currentTime; hold(L.gain.gain, t);
       L.gain.gain.linearRampToValueAtTime(L.enabled && L.ready ? L.def.vol : 0, t + 0.5); this.emit('layers');
     },
     setLayerVol(key, v) {
       const L = this.layers.get(key); if (!L) return; L.def.vol = v; if (!L.enabled || !L.ready) return;
-      L.gain.gain.cancelScheduledValues(this.ctx.currentTime); L.gain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+      hold(L.gain.gain, this.ctx.currentTime); L.gain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
     },
     updateTone(key, p) {
       const L = this.layers.get(key); if (!L || !L.osc) return; const t = this.ctx.currentTime;
@@ -242,7 +313,7 @@
       const c = this.ctx; if (c.state !== 'running') c.resume();
       const t = c.currentTime;
       if (this.state === 'stopped') { this.fadeGain.gain.cancelScheduledValues(t); this.fadeGain.gain.setValueAtTime(1, t); }
-      this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(this._vol(this.volume), t + 0.3);
+      hold(this.master.gain, t); this.master.gain.linearRampToValueAtTime(this._vol(this.volume), t + 0.3);
       const wasPaused = this.state === 'paused';
       this.state = 'playing';
       if (wasPaused) this._resumeTimer();
@@ -252,9 +323,10 @@
     pause() {
       if (this.state !== 'playing') return;
       this.state = 'paused'; const c = this.ctx, t = c.currentTime;
-      this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(0, t + 0.25);
+      hold(this.master.gain, t); this.master.gain.linearRampToValueAtTime(0, t + 0.25);
       this._pauseTimer();
-      setTimeout(() => { if (this.state === 'paused') c.suspend(); }, 300);
+      clearTimeout(this.pauseTimeout);
+      this.pauseTimeout = setTimeout(() => { if (this.state === 'paused') c.suspend(); }, 300);
       if (this.keepAlive) this.keepAlive.pause();
       this._media(); this.emit('state', this.state);
     },
@@ -262,7 +334,7 @@
       if (this.state === 'playing') return;
       if (this.state === 'stopped') { if (this.session) this.play(this.session, { keepQueue: true }); return; }
       this.init(); const c = this.ctx;
-      c.resume().then(() => { const t = c.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(0, t); this.master.gain.linearRampToValueAtTime(this._vol(this.volume), t + 0.4); });
+      c.resume().then(() => { if (this.state !== 'playing') return; const t = c.currentTime; hold(this.master.gain, t); this.master.gain.linearRampToValueAtTime(this._vol(this.volume), t + 0.4); });
       this.state = 'playing'; this._resumeTimer();
       if (this.keepAlive) { const p = this.keepAlive.play(); if (p && p.catch) p.catch(() => {}); }
       this._media(); this.emit('state', this.state);
@@ -276,7 +348,8 @@
       { const g = this.fadeGain.gain, t0 = this.ctx.currentTime; g.cancelScheduledValues(t0); g.setValueAtTime(g.value, t0); g.setValueAtTime(1, t0 + fade + 0.25); }
       const wasPlaying = this.state !== 'stopped'; this.state = 'stopped';
       if (this.ctx.state !== 'running') this.ctx.resume();
-      const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this._vol(this.volume), t);
+      const t = this.ctx.currentTime; hold(this.master.gain, t);
+      this.master.gain.linearRampToValueAtTime(0, t + fade);
       if (this.keepAlive) this.keepAlive.pause();
       this._media(); if (wasPlaying) this.emit('state', this.state, reason); this.emit('layers');
     },
@@ -330,11 +403,11 @@
       setTimeout(() => this.stop('timer'), T.chime ? 50 : 0);
       this.emit('timerdone', { label: lbl });
     },
-    _pauseTimer() { const T = this.timer; if (!T) return; T.remaining = Math.max(0, T.endAt - Date.now()); T.paused = true; clearInterval(T.iv); const g = this.fadeGain.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); },
+    _pauseTimer() { const T = this.timer; if (!T) return; T.remaining = Math.max(0, T.endAt - Date.now()); T.paused = true; clearInterval(T.iv); const g = this.fadeGain.gain, t = this.ctx.currentTime; hold(g, t); },
     _resumeTimer() { const T = this.timer; if (!T || !T.paused) return; T.paused = false; T.endAt = Date.now() + T.remaining; this._armTimer(); },
     clearTimer(resetGain) {
       const T = this.timer; if (T) clearInterval(T.iv); this.timer = null;
-      if (resetGain && this.ctx) { const g = this.fadeGain.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + 0.5); }
+      if (resetGain && this.ctx) { const g = this.fadeGain.gain, t = this.ctx.currentTime; hold(g, t); g.linearRampToValueAtTime(1, t + 0.5); }
       this.emit('timer', null);
     },
     checkTimer() { if (this.timer && !this.timer.paused && Date.now() >= this.timer.endAt) this._timerDone(); },
@@ -365,7 +438,7 @@
     },
     breathPhase(phase, sec) {
       const L = this._bt; if (!L) return; const g = L.gain.gain, t = this.ctx.currentTime;
-      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+      hold(g, t);
       const target = phase === 'in' ? 0.22 : phase === 'out' ? 0.02 : g.value;
       g.linearRampToValueAtTime(target, t + Math.max(0.2, sec));
     },

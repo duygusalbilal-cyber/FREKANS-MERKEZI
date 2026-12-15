@@ -1,5 +1,5 @@
 /* FREQUENCY offline cache */
-const CACHE = 'frequency-v6-' + self.registration.scope;
+const CACHE = 'frequency-v7-' + self.registration.scope;
 const ASSETS = ['./', './index.html', './css/style.css', './js/data.js', './js/store.js', './js/audio.js', './js/synth.js', './js/viz.js', './js/app.js', './js/ai.js', './js/pages.js', './js/journal.js', './manifest.json', './icon.png', './assets/icon-512.png', './assets/apple-touch-icon.png', './assets/splash.jpg'];
 const media = 'frequency-audio-' + self.registration.scope;
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -10,7 +10,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
-    if (!/^frequency-v[1-5]$/.test(key)) continue;
+    if (key !== 'frequency-v6-' + self.registration.scope && !/^frequency-v[1-5]$/.test(key)) continue;
     const old = await caches.open(key);
     for (const request of await old.keys()) {
       if (request.url.startsWith(self.registration.scope)) await old.delete(request);

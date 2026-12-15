@@ -157,6 +157,10 @@
     { id: 'z-alpha', name: 'Alpha dinlenme', icon: 'headphones', colors: C.mind, cats: ['mind', 'relax'], headphones: true, pop: 69, desc: '10 Hz fark (alpha aralığı) ve hafif yağmur. Kulaklık gerekir.', layers: [bin(200, 10, 0.24), s('rain-light', 0.3)] },
 
     // Doğa
+    { id: 'field-dawn', name: 'Şafakta orman', icon: 'tree', colors: C.forest, cats: ['nature'], pop: 0, desc: 'Orman uğultusunun içinde kuşlar ve uzakta akan bir dere.', layers: [s('forest', .47), s('birds', .23), s('stream', .13)] },
+    { id: 'field-cabin', name: 'Yağmurlu bir akşam', icon: 'rain', colors: C.rain, cats: ['nature'], pop: 0, desc: 'Pencerede yağmur, içeride hafif bir şömine sesi.', layers: [s('rain-window', .52), s('fireplace', .17)] },
+    { id: 'field-bay', name: 'Issız koy', icon: 'waves', colors: C.water, cats: ['nature'], pop: 0, desc: 'Kıyıya vuran dalgalar, uzaktan gelen martılar ve esinti.', layers: [s('beach', .53), s('seagulls', .10), s('wind-open', .09)] },
+    { id: 'field-dusk', name: 'Ormanda gece', icon: 'moon', colors: C.forest, cats: ['nature'], pop: 0, desc: 'Gece ormanı, aralıklı baykuş sesleri ve hafif bir nehir uğultusu.', layers: [s('forest-night', .52), s('owl', .15), s('river', .12)] },
     { id: 'n-camp', name: 'Kamp gecesi', icon: 'flame', colors: C.fire, cats: ['nature'], pop: 72, desc: 'Kamp ateşi, cırcır böcekleri, gece ormanı.', layers: [s('campfire', 0.5), s('crickets', 0.18), s('forest-night', 0.2)] },
     { id: 'n-river', name: 'Nehir kenarı', icon: 'waves', colors: C.water, cats: ['nature'], pop: 71, desc: 'Nehir ve kuş sesleri.', layers: [s('river', 0.5), s('birds', 0.24)] },
     { id: 'n-storm', name: 'Fırtına', icon: 'storm', colors: C.rain, cats: ['nature'], pop: 65, desc: 'Gök gürültülü sağanak ve rüzgâr.', layers: [s('rain-thunder', 0.6), s('wind-open', 0.18)] },
@@ -215,7 +219,7 @@
     meditation: ['x-temple', 'm-morning', 'm-evening', 'm-breath', 'm-silent', 'm-nature', 'm-bowls', 'm-water', 'm-piano', 'm-atmos', 'm-theta'],
     energy: ['x-harbour', 'e-morning', 'e-electro', 'e-waterfall', 'e-528', 'e-beta'],
     mind: ['x-deep', 'z-pause', 'z-cloud', 'sleep-mind', 'z-cave', 'z-snow', 'z-alpha', 'p-deep-rest', 'm-atmos'],
-    nature: ['x-tent', 'x-jungle', 'x-pond', 'x-harbour', 'r-nature', 'n-river', 'n-camp', 'n-storm', 'r-forest', 'm-water'],
+    nature: ['field-dawn', 'field-cabin', 'field-bay', 'field-dusk', 'x-tent', 'x-jungle', 'x-pond', 'x-harbour', 'r-nature', 'n-river', 'n-camp', 'n-storm', 'r-forest', 'm-water'],
     white: ['sleep-white', 'f-white', 'w-rain', 'w-sea'],
     pink: ['sleep-pink', 'f-pink', 'pk-rain', 'pk-ocean'],
     brown: ['sleep-brown', 'f-brown', 'br-rain', 'br-fire']

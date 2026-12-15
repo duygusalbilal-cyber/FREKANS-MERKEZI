@@ -178,7 +178,13 @@
       <div class="row" style="gap:4px"><button class="chip" data-act="play" data-ref="s:${s.id}" style="height:28px;font-size:11px;padding:0 10px">Yalnız çal</button><button class="icon-btn ${Store.isFav('s:' + s.id) ? 'fav-on' : 'dim'}" data-act="fav" data-ref="s:${s.id}" style="width:30px;height:30px">${ic(Store.isFav('s:' + s.id) ? 'heartf' : 'heart')}</button></div>
     </div>`;
   }
-  function refreshScards() { $$('.scard').forEach((c) => { const s = D.SOUND_MAP[c.dataset.sid]; const L = Engine.layers.get('s:' + s.id), on = !!L && L.enabled; c.classList.toggle('on', on); c.querySelector('.sbtn').innerHTML = ic(on ? 'pause' : 'play'); const r = c.querySelector('input'); r.style.opacity = on ? 1 : 0.4; }); const mb = $('#natMix'); if (mb) { const n = Engine.getLayers().filter((l) => l.enabled).length; mb.hidden = !n; $('#natCount').textContent = n + ' ses aynı anda çalıyor'; } }
+  function refreshScards() { $$('.scard').forEach((c) => { const s = D.SOUND_MAP[c.dataset.sid]; const L = Engine.layers.get('s:' + s.id), on = !!L && L.enabled; c.classList.toggle('on', on);
+    if (s.file) {
+      const tag = c.querySelector('.tag'), fallback = L?.recorded === false;
+      tag.textContent = fallback ? 'Yedek sentez' : 'Gerçek kayıt';
+      tag.classList.toggle('sci', !fallback);
+    }
+    c.querySelector('.sbtn').innerHTML = ic(on ? 'pause' : 'play'); const r = c.querySelector('input'); r.style.opacity = on ? 1 : 0.4; }); const mb = $('#natMix'); if (mb) { const n = Engine.getLayers().filter((l) => l.enabled).length; mb.hidden = !n; $('#natCount').textContent = n + ' ses aynı anda çalıyor'; } }
   A.actions.natToggle = (el) => {
     const id = el.dataset.id, k = 's:' + id, L = Engine.layers.get(k), vol = +((el.parentElement.querySelector('input') || {}).value || 50) / 100;
     if (L && L.enabled) Engine.removeLayer(k);
@@ -187,13 +193,25 @@
     refreshScards();
   };
   A.inputs.natVol = (el) => { const k = 's:' + el.dataset.id; if (Engine.layers.has(k)) Engine.setLayerVol(k, el.value / 100); };
+  A.inputs.recordingSoftness = el => {
+    Engine.setRecordingSoftness(Number(el.value));
+    $('#softnessValue').textContent = el.value === '0' ? 'Kapalı' : '−' + el.value + ' dB';
+  };
   P.nature = ([grp]) => {
+    const softness = Engine.recordingSoftness();
+    const recordings = grp === 'recordings';
     const groups = grp && D.GROUPS[grp] ? [grp] : ['rain', 'water', 'forest', 'other', 'music'];
     return {
       html: phead('Doğa sesleri', 'Her sesin kendi oynatıcısı var. Birden fazla sese dokunarak aynı anda çal ve seviyelerini ayarla. Çoğu ses gerçek doğa kaydıdır; “Sentez” etiketliler cihazında üretilir.', ['#15803d', '#0e7490'], 'tree', '#/explore') + `<div class="wrap">
-        <div class="chips scroll" style="margin-bottom:10px"><button class="chip ${!grp ? 'on' : ''}" data-go="#/nature">Tümü</button>${['rain', 'water', 'forest', 'other', 'music', 'noise'].map((g) => `<button class="chip ${grp === g ? 'on' : ''}" data-go="#/nature/${g}">${D.GROUPS[g]}</button>`).join('')}</div>
+        <div class="chips scroll" style="margin-bottom:10px"><button class="chip ${!grp ? 'on' : ''}" data-go="#/nature">Tümü</button><button class="chip ${recordings ? 'on' : ''}" data-go="#/nature/recordings">Gerçek kayıtlar</button>${['rain', 'water', 'forest', 'other', 'music', 'noise'].map((g) => `<button class="chip ${grp === g ? 'on' : ''}" data-go="#/nature/${g}">${D.GROUPS[g]}</button>`).join('')}</div>
+        <div class="glass card-pad" style="margin-bottom:12px">
+          <div class="row between"><label for="softness">Tiz yumuşatma</label><output id="softnessValue" for="softness">${softness ? '−' + softness + ' dB' : 'Kapalı'}</output></div>
+          <input id="softness" data-in="recordingSoftness" type="range" min="0" max="9" step="1" value="${softness}" style="width:100%">
+          <small class="dim">Gerçek kayıtlardaki ince tıslamayı azaltır. Filtreyi kapatmak için sola kaydır.</small>
+        </div>
         <div class="glass card-pad" id="natMix" ${Engine.getLayers().filter((l) => l.enabled).length ? '' : 'hidden'} style="margin-bottom:14px;position:sticky;top:4px;z-index:3"><div class="row between"><b id="natCount" style="font-size:13px"></b><div class="row" style="gap:6px"><button class="btn sm" data-go="#/studio/mixer">${ic('sliders')}Mikser</button><button class="btn sm pri" data-act="saveMix">${ic('save')}Kaydet</button></div></div><div class="mix-bar" data-mixbar style="margin-top:10px">${A.mixBar()}</div></div>
-        ${(grp === 'noise' ? ['noise'] : groups).map((g) => `<div class="sec-h" style="margin-top:18px"><h2>${D.GROUPS[g]}</h2></div><div class="sgrid">${D.SOUNDS.filter((s) => s.group === g).map(scard).join('')}</div>`).join('')}
+        ${recordings ? section('Gerçek kayıtlardan karışımlar', 'Sentez veya ek frekans içermeyen dört ortam', null, presetList(D.CAT_PRESETS.nature.filter(id => id.startsWith('field-')))) : ''}
+        ${(grp === 'noise' ? ['noise'] : groups).map((g) => `<div class="sec-h" style="margin-top:18px"><h2>${D.GROUPS[g]}</h2></div><div class="sgrid">${D.SOUNDS.filter((s) => s.group === g && (!recordings || s.file)).map(scard).join('')}</div>`).join('')}
         ${!grp ? section('Hazır doğa karışımları', null, null, presetList(D.CAT_PRESETS.nature)) : ''}
         ${section('Zamanlayıcı', null, null, timerBlock())}
       </div>`,
