@@ -536,3 +536,12 @@ select.field option{background:#11132e}
 @media (min-width:900px) and (prefers-reduced-motion:no-preference){
   .hero+.wrap .cat:hover{transform:translateY(-3px)}
 }
+/* ---------- Alarm ve uyku günlüğü ---------- */
+.sl-gir{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 20px}.sl-gir button{display:grid;gap:5px;justify-items:start;text-align:left;padding:16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line2)}.sl-gir small{color:var(--tx2);font-size:12px}
+.jr input{background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:10px;color:var(--tx);font-size:16px;color-scheme:dark}.jr section{grid-template-columns:minmax(0,1fr)}.jr #alT{min-width:0;font-size:44px;font-weight:700;text-align:center;width:100%;border:0;background:none;font-variant-numeric:tabular-nums}
+.jr [data-alarm-durum]{text-align:center}.sl-b{font-size:34px;font-variant-numeric:tabular-nums}
+.sl-g{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:130px}.sl-g button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0;border-radius:8px;height:130px}.sl-g i{width:100%;max-width:18px;border-radius:6px 6px 2px 2px;background:#5b63a8;min-height:3px;flex:none}.sl-g small{margin:0!important;font-size:11px}.sl-g .on small{color:var(--cyan);font-weight:700}.sl-g .q4,.sl-g .q5{background:var(--teal)}.sl-g .q1,.sl-g .q2{background:var(--pink)}
+.sl-g i{max-height:100px}
+.sl-q{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sl-q button{padding:9px 2px;border-radius:12px;border:1px solid var(--line2);font-weight:700}.sl-q small{font-weight:400;font-size:10.5px!important}.sl-q .on{background:var(--grad2)}
+.night{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#000;color:#8a8fb8;text-align:center}.night[open]{display:grid;place-content:center;gap:18px}.night time{font-size:min(30vw,170px);font-weight:200;font-variant-numeric:tabular-nums;line-height:1}.night p{margin:0}.night .row{gap:12px;justify-content:center}.night.cal{background:radial-gradient(circle at 50% 100%,#c2703a,#4b2550 45%,#0b0d24 85%);color:#fff}
+[hidden]{display:none!important}
