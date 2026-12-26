@@ -91,30 +91,35 @@
   };
 
   const files = FREQ_DATA.SOUNDS.filter(s => s.file).map(s => 'sounds/' + s.id + '.mp3');
-  const cacheName = 'frequency-audio-' + new URL('./', location.href).href;
+  const base = new URL('./', location.href).href;
+  const photos = Covers.files();
+  // [önbellek adı, dosya] — sesler ve kapaklar ayrı saklanır
+  const items = [...files.map(path => ['frequency-audio-' + base, path]), ...photos.map(path => ['frequency-photos-v1-' + base, path])];
   pages.offline = () => {
     const controller = new AbortController();
     const { signal } = controller;
     return {
       html: header('Çevrimdışı sesler') + `<div class="wrap jr"><section class="glass card-pad">
-        <h2>Ses arşivi</h2><p>${files.length} orijinal kayıt · Yaklaşık 29 MB</p>
-        <progress max="${files.length}" value="0"></progress><p role="status">Depolama kontrol ediliyor…</p>
+        <h2>Ses arşivi</h2><p>${files.length} orijinal kayıt ve kapak fotoğrafları · Yaklaşık 32 MB</p>
+        <progress max="${items.length}" value="0"></progress><p role="status">Depolama kontrol ediliyor…</p>
         <button class="btn pri block" disabled></button>
         <small>Bu sayfadan ayrılırsan indirme durur. Kaldığın yerden devam edebilirsin. Tarayıcı, alan azaldığında kayıtları silebilir.</small>
-        <button class="btn block" id="jrClear" hidden>İndirilen sesleri kaldır</button>
+        <button class="btn block" id="jrClear" hidden>İndirilenleri kaldır</button>
       </section></div>`,
       async mount(view) {
         const status = view.querySelector('[role=status]'), bar = view.querySelector('progress');
         const start = view.querySelector('.pri'), clear = view.querySelector('#jrClear');
-        let cache, missing;
+        let missing;
         function display() {
-          bar.value = files.length - missing.length;
-          status.textContent = `${bar.value} / ${files.length} kayıt hazır`;
+          bar.value = items.length - missing.length;
+          status.textContent = `${bar.value} / ${items.length} dosya hazır`;
         }
         async function refresh() {
-          cache = await caches.open(cacheName);
-          const saved = new Set((await cache.keys()).map(req => req.url));
-          missing = files.filter(path => !saved.has(new URL(path, location.href).href));
+          const saved = new Set();
+          for (const name of new Set(items.map(([name]) => name))) {
+            for (const req of await (await caches.open(name)).keys()) saved.add(req.url.split('?')[0]);
+          }
+          missing = items.filter(([, path]) => !saved.has(new URL(path, location.href).href));
           display();
           start.disabled = !missing.length;
           start.textContent = !missing.length ? 'Arşiv hazır' : bar.value ? 'İndirmeye devam et' : 'Tümünü indir';
@@ -134,9 +139,10 @@
             start.disabled = clear.hidden = true;
             start.textContent = 'İndiriliyor…';
             while (missing.length && !signal.aborted) {
-              const response = await fetch(missing[0], { signal });
+              const [name, path] = missing[0];
+              const response = await fetch(path, { signal });
               if (response.status !== 200 || /text\/html/i.test(response.headers.get('content-type'))) throw Error();
-              await cache.put(missing[0], response);
+              await (await caches.open(name)).put(path, response);
               missing.shift();
               display();
             }
@@ -144,9 +150,9 @@
           } catch { if (!signal.aborted) { error(); clear.hidden = !bar.value; } }
         };
         clear.onclick = async () => {
-          if (!confirm('Yalnızca indirilen ses kopyaları kaldırılsın mı?')) return;
+          if (!confirm('İndirilen ses ve kapak kopyaları kaldırılsın mı? Favorilerin ve kayıtların silinmez.')) return;
           start.disabled = clear.hidden = true;
-          try { await caches.delete(cacheName); await refresh(); } catch { error(); }
+          try { for (const name of new Set(items.map(([name]) => name))) await caches.delete(name); await refresh(); } catch { error(); }
         };
         if (!navigator.serviceWorker?.controller && window.caches && navigator.serviceWorker) {
           navigator.serviceWorker.addEventListener('controllerchange', () => {

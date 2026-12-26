@@ -62,7 +62,7 @@
     clearHistory() { state.history = []; persist(); },
 
     // Son oturum (kaldığın yerden devam)
-    setLast(session, layers) { state.last = { item: { ref: session.ref, kind: session.kind, title: session.title, sub: session.sub, icon: session.icon, colors: session.colors, hz: session.hz, cat: session.cat }, layers: layers.map((l) => Object.assign({}, l.def, { enabled: l.enabled })), t: Date.now() }; persist(); },
+    setLast(session, layers) { state.last = { item: { ref: session.ref, ck: session.ck, image: session.image, kind: session.kind, title: session.title, sub: session.sub, icon: session.icon, colors: session.colors, hz: session.hz, cat: session.cat }, layers: layers.map((l) => Object.assign({}, l.def, { enabled: l.enabled })), t: Date.now() }; persist(); },
 
     // İstatistik (saniye)
     track(sec, session, layers) {

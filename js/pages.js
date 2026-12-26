@@ -4,7 +4,9 @@
   const A = window.App, D = window.FREQ_DATA, P = A.pages;
   const { $, $$, esc, ic, fmtHz, fmtTime, fmtDur, row, tile, colTile, section, q, cover, waveSvg, timerBlock, slider, toast } = A;
   const back = (to) => `<button class="back" ${to ? `data-go="${to}"` : 'onclick="history.length>1?history.back():location.hash=\'#/home\'"'} aria-label="Geri">${ic('back')}</button>`;
-  const phead = (title, desc, colors, icon, backTo) => `<div class="phead"><div class="phead-bg" style="background:linear-gradient(160deg,${colors[0]},transparent 75%)"></div><div class="ph-ic">${ic(icon)}</div>${back(backTo)}<h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>`;
+  const headBg = (style, ck) => `<div class="phead-bg${Covers.ready(ck, true) ? ' has-img' : ''}" style="background:${style}">${Covers.img(ck, true)}</div>`;
+  const phead = (title, desc, colors, icon, backTo, ck) => `<div class="phead">${headBg(`linear-gradient(160deg,${colors[0]},transparent 75%)`, ck)}<div class="ph-ic">${ic(icon)}</div>${back(backTo)}<h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>`;
+  const hzPill = (s) => `<button class="hz-pill${Covers.ready('f:' + s.hz) ? ' has-img' : ''}" data-go="#/freq/${s.hz}">${Covers.img('f:' + s.hz)}<b>${s.hz}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(s.hz)}</button>`;
   const presetList = (ids, opts) => { const refs = ids.map((i) => 'p:' + i), qid = q(refs); return `<div class="list">${refs.map((r) => row(r, qid, Object.assign({ layers: true }, opts || {}))).join('')}</div>`; };
   const catHz = { relax: [396, 417, 432], stress: [396, 417, 432] };
 
@@ -33,12 +35,12 @@
         </div></div></div>
       <div class="wrap">
         ${A.journalCard?.() || ""}
-        <div class="cat-grid">${D.CATS.map((c) => `<button class="cat" data-go="${c.route}" data-ck="cat:${c.id}" style="background:linear-gradient(145deg,${c.colors[0]},${c.colors[1]})"><i class="cv-img"></i><span class="ci">${ic(c.icon)}</span><b>${esc(c.name)}</b>${waveSvg(c.id, 'wv')}</button>`).join('')}</div>
-        ${last && !(Engine.session && Engine.session.ref === last.item.ref && Engine.state !== 'stopped') ? `<section class="sec"><button class="feature" data-act="resume" style="width:100%;text-align:left">${cover(Object.assign({ ref: last.item.ref }, last.item))}<div class="f-meta"><small>Kaldığın yerden devam et</small><h3>${esc(last.item.title)}</h3><p>${last.layers.length} katman · ${new Date(last.t).toLocaleString('tr-TR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</p></div><span class="play-fab">${ic('play')}</span></button></section>` : ''}
+        <div class="cat-grid">${D.CATS.map((c) => `<button class="cat${Covers.ready('cat:' + c.id) ? ' has-img' : ''}" data-go="${c.route}" style="background:linear-gradient(145deg,${c.colors[0]},${c.colors[1]})">${Covers.img('cat:' + c.id)}<span class="ci">${ic(c.icon)}</span><b>${esc(c.name)}</b>${waveSvg(c.id, 'wv')}</button>`).join('')}</div>
+        ${last && !(Engine.session && Engine.session.ref === last.item.ref && Engine.state !== 'stopped') ? `<section class="sec"><button class="feature" data-act="resume" style="width:100%;text-align:left">${cover(Object.assign({ layers: last.layers }, last.item))}<div class="f-meta"><small>Kaldığın yerden devam et</small><h3>${esc(last.item.title)}</h3><p>${last.layers.length} katman · ${new Date(last.t).toLocaleString('tr-TR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</p></div><span class="play-fab">${ic('play')}</span></button></section>` : ''}
         ${section('Günün frekansı', 'Her gün farklı bir frekans', null, `<div class="feature">${cover(A.resolve('f:' + so.hz))}<div class="f-meta" data-go="#/freq/${so.hz}"><small>${so.name}</small><h3>${so.hz} Hz</h3><p>${esc(so.desc)}</p></div><button class="play-fab" data-act="play" data-ref="f:${so.hz}">${ic('play')}</button></div>`)}
         <section class="sec"><div class="feature" style="background:linear-gradient(135deg,rgba(168,85,247,.25),rgba(8,145,178,.12))">${cover(A.resolve('p:' + mix))}<div class="f-meta"><small>Günün ses kombinasyonu</small><h3>${esc(D.PRESET_MAP[mix].name)}</h3><p>${D.PRESET_MAP[mix].layers.filter((l) => !l.opt).map(A.layerName).join(' · ')}</p></div><button class="play-fab" data-act="play" data-ref="p:${mix}">${ic('play')}</button></div></section>
         ${section(mood ? 'Senin için · ' + esc(mood.label) : 'Senin için', 'Saate ve dinleme alışkanlıklarına göre', null, `<div class="hscroll">${fy.map((x) => tile('p:' + x, fyq)).join('')}</div>`)}
-        ${section('Popüler frekanslar', 'Ayrıntılar için dokun', '#/studio/solfeggio', `<div class="hscroll">${hzPop.map((h) => { const s = D.SOLF.find((x) => x.hz === h); return `<button class="hz-pill" data-go="#/freq/${h}"><b>${h}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(h)}</button>`; }).join('')}</div>`)}
+        ${section('Popüler frekanslar', 'Ayrıntılar için dokun', '#/studio/solfeggio', `<div class="hscroll">${hzPop.map((h) => hzPill(D.SOLF.find((x) => x.hz === h))).join('')}</div>`)}
         ${section('En çok dinlenenler', top.length ? 'Senin dinleme geçmişine göre' : 'Henüz geçmişin yok — editörün seçtikleri', null, `<div class="hscroll">${topList.map((r) => tile(r, tq)).join('')}</div>`)}
         ${section('Önerilen ses deneyimleri', 'Özenle hazırlanmış profiller', null, `<div class="hscroll">${featured.map((r) => tile(r, fq, true)).join('')}</div>`)}
         ${hist.length ? section('Son dinlenenler', null, '#/favorites/history', `<div class="hscroll">${hist.map((r) => tile(r, hq)).join('')}</div>`) : ''}
@@ -57,9 +59,9 @@
       html: `<div class="wrap" style="padding-top:6px"><h1 style="font-size:26px">Keşfet</h1>
       <button class="field row" data-go="#/search" style="margin-top:14px;color:var(--tx3);text-align:left">${ic('search')} Ses, frekans veya Hz ara…</button>
       <div class="chips scroll" style="margin-top:12px">${D.CATS.map((c) => `<button class="chip" data-go="${c.route}">${ic(c.icon)}${esc(c.name)}</button>`).join('')}</div>
-      ${section('Doğa sesleri kütüphanesi', D.SOUNDS.filter((s) => s.group !== 'noise' && s.group !== 'music').length + ' doğa sesi · aynı anda karıştır', '#/nature', `<div class="grid2">${['rain', 'water', 'forest', 'other'].map((g) => `<button class="cat" data-go="#/nature/${g}" data-ck="grp:${g}" style="aspect-ratio:1.6;background:linear-gradient(145deg,${D.GROUP_COLORS[g][0]},${D.GROUP_COLORS[g][1]})"><span class="ci">${ic({ rain: 'rain', water: 'waves', forest: 'tree', other: 'flame' }[g])}</span><b>${D.GROUPS[g]} · ${D.SOUNDS.filter((s) => s.group === g).length}</b></button>`).join('')}</div>`)}
-      ${section('Gürültü renkleri', 'Gerçek zamanlı üretilir', null, `<div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['white', 'pink', 'brown'].map((n) => { const c = D.CAT_MAP[n]; return `<button class="cat" data-go="#/noise/${n}" data-ck="cat:${n}" style="aspect-ratio:1;background:linear-gradient(145deg,${c.colors[0]},${c.colors[1]})"><span class="ci">${ic('noise')}</span><b>${c.name}</b></button>`; }).join('')}</div>`)}
-      ${section('Solfeggio frekansları', 'Geleneksel anlamlar ve bilimsel bilgiler ayrı ayrı', '#/studio/solfeggio', `<div class="hscroll">${D.SOLF.map((s) => `<button class="hz-pill" data-go="#/freq/${s.hz}"><b>${s.hz}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(s.hz)}</button>`).join('')}</div>`)}
+      ${section('Doğa sesleri kütüphanesi', D.SOUNDS.filter((s) => s.group !== 'noise' && s.group !== 'music').length + ' doğa sesi · aynı anda karıştır', '#/nature', `<div class="grid2">${['rain', 'water', 'forest', 'other'].map((g) => `<button class="cat${Covers.ready('grp:' + g, true) ? ' has-img' : ''}" data-go="#/nature/${g}" style="aspect-ratio:1.6;background:linear-gradient(145deg,${D.GROUP_COLORS[g][0]},${D.GROUP_COLORS[g][1]})">${Covers.img('grp:' + g, true)}<span class="ci">${ic({ rain: 'rain', water: 'waves', forest: 'tree', other: 'flame' }[g])}</span><b>${D.GROUPS[g]} · ${D.SOUNDS.filter((s) => s.group === g).length}</b></button>`).join('')}</div>`)}
+      ${section('Gürültü renkleri', 'Gerçek zamanlı üretilir', null, `<div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['white', 'pink', 'brown'].map((n) => { const c = D.CAT_MAP[n]; return `<button class="cat${Covers.ready('cat:' + n) ? ' has-img' : ''}" data-go="#/noise/${n}" style="aspect-ratio:1;background:linear-gradient(145deg,${c.colors[0]},${c.colors[1]})">${Covers.img('cat:' + n)}<span class="ci">${ic('noise')}</span><b>${c.name}</b></button>`; }).join('')}</div>`)}
+      ${section('Solfeggio frekansları', 'Geleneksel anlamlar ve bilimsel bilgiler ayrı ayrı', '#/studio/solfeggio', `<div class="hscroll">${D.SOLF.map(hzPill).join('')}</div>`)}
       ${section('Binaural stüdyosu', 'Sol ve sağ kulak için ayrı frekans', '#/studio/binaural', `<div class="band-grid">${D.BANDS.map((b) => `<button class="band" data-go="#/studio/binaural/${b.id}"><b>${b.name}</b><small>${b.lo}–${b.hi} Hz</small></button>`).join('')}</div>`)}
       ${section('Hazır koleksiyonlar', null, null, `<div class="hscroll">${D.COLLECTIONS.map(colTile).join('')}</div>`)}
       ${allCats.map((c) => { const cat = D.CAT_MAP[c], ids = D.CAT_PRESETS[c], qq = q(ids.map((i) => 'p:' + i)); return section(cat.name, cat.desc, cat.route, `<div class="hscroll">${ids.map((i) => tile('p:' + i, qq)).join('')}</div>`); }).join('')}
@@ -143,7 +145,7 @@
     if (c.route !== '#/cat/' + id) { setTimeout(() => (location.hash = c.route), 0); return { html: '' }; }
     const ids = D.CAT_PRESETS[id];
     return {
-      html: phead(esc(c.name), esc(c.desc) + (id === 'stress' ? '. Kısa bir nefes egzersiziyle başlamak da iyi gelebilir.' : ''), c.colors, c.icon) + `<div class="wrap">
+      html: phead(esc(c.name), esc(c.desc) + (id === 'stress' ? '. Kısa bir nefes egzersiziyle başlamak da iyi gelebilir.' : ''), c.colors, c.icon, null, 'cat:' + id) + `<div class="wrap">
         ${id === 'stress' || id === 'relax' ? `<button class="feature" data-go="#/breath" style="width:100%;text-align:left;margin-bottom:14px"><div class="cover" style="width:64px;height:64px;background:var(--grad2)">${ic('breath', 'cv-ic')}</div><div class="f-meta"><small>Nefes egzersizi</small><h3>Animasyonlu nefes rehberi</h3><p>Nefes al · bekle · nefes ver</p></div>${ic('chev')}</button>` : ''}
         ${presetList(ids)}
         ${c.freqs ? optFreqBlock(id) : ''}
@@ -157,7 +159,7 @@
   P.sleep = () => {
     const c = D.CAT_MAP.sleep, prof = D.CAT_PRESETS.sleepProfiles, pq = q(prof.map((x) => 'p:' + x));
     return {
-      html: phead('Uyku merkezi', 'Uyumakta zorlanıyorsan bir ses seç, zamanlayıcıyı kur ve gözlerini kapat. Ses süre sonunda yavaşça kısılarak durur.', c.colors, 'moon', '#/home') + `<div class="wrap">
+      html: phead('Uyku merkezi', 'Uyumakta zorlanıyorsan bir ses seç, zamanlayıcıyı kur ve gözlerini kapat. Ses süre sonunda yavaşça kısılarak durur.', c.colors, 'moon', '#/home', 'cat:sleep') + `<div class="wrap">
         <div class="sec-h"><div><h2>Hazır uyku profilleri</h2><small>Katmanlar oynatıcıda ayrı ayrı ayarlanabilir</small></div></div>
         <div class="list">${prof.map((id) => { const p = D.PRESET_MAP[id], r = 'p:' + id; return `<div class="feature" data-ref="${r}" style="align-items:flex-start">${cover(A.resolve(r))}<div class="f-meta"><small>Profil</small><h3>${esc(p.name)}</h3><p style="-webkit-line-clamp:3">${p.layers.map((l) => (l.opt ? '+ ' + (l.label || A.layerName(l)) + ' (isteğe bağlı)' : A.layerName(l))).join(' · ')}</p></div><button class="play-fab ${A.isOn(r) ? 'playing' : ''}" data-act="play" data-ref="${r}" data-q="${pq}">${ic(A.isOn(r) ? 'pause' : 'play')}</button></div>`; }).join('')}</div>
         <button class="feature" data-act="aiGuide" style="width:100%;text-align:left;margin-top:12px">${cover({ ck: 'vt:sleep', icon: 'sparkle', colors: ['#4c1d95', '#0b1027'] }, '', 'width:64px;height:64px')}<div class="f-meta"><small>Gemini · sesli rehber</small><h3>Uyku öncesi rehberli gevşeme</h3><p>Yapay zekâ sesiyle, yağmur eşliğinde</p></div>${ic('chev')}</button>
@@ -172,7 +174,7 @@
   function scard(s) {
     const k = 's:' + s.id, L = Engine.layers.get(k), on = !!L && L.enabled;
     return `<div class="scard ${on ? 'on' : ''}" data-sid="${s.id}">
-      <div class="sh"><div class="sic" style="background:linear-gradient(135deg,${s.colors[0]},${s.colors[1]})">${ic(s.icon)}</div><div class="grow"><b>${esc(s.name)}</b></div></div>
+      <div class="sh">${cover({ ref: k, ck: k, colors: s.colors, icon: s.icon })}<b>${esc(s.name)}</b></div>
       <small>${esc(s.desc)} <span class="tag ${s.file ? 'sci' : ''}" style="font-size:9.5px;padding:1px 6px">${s.file ? 'Gerçek kayıt' : 'Sentez'}</span></small>
       <div class="sctl"><button class="sbtn" data-act="natToggle" data-id="${s.id}" aria-label="${esc(s.name)} çal/durdur">${ic(on ? 'pause' : 'play')}</button>${slider(L ? L.def.vol : 0.5, `data-in="natVol" data-id="${s.id}" aria-label="Seviye" ${on ? '' : 'style="opacity:.4"'}`)}</div>
       <div class="row" style="gap:4px"><button class="chip" data-act="play" data-ref="s:${s.id}" style="height:28px;font-size:11px;padding:0 10px">Yalnız çal</button><button class="icon-btn ${Store.isFav('s:' + s.id) ? 'fav-on' : 'dim'}" data-act="fav" data-ref="s:${s.id}" style="width:30px;height:30px">${ic(Store.isFav('s:' + s.id) ? 'heartf' : 'heart')}</button></div>
@@ -192,12 +194,13 @@
     Engine.setRecordingSoftness(Number(el.value));
     $('#softnessValue').textContent = el.value === '0' ? 'Kapalı' : '−' + el.value + ' dB';
   };
+  const GROUP_HEAD = { rain: 's:rain-light', water: 's:ocean', forest: 's:forest', other: 's:fireplace', music: 's:pad' };
   P.nature = ([grp]) => {
     const softness = Engine.recordingSoftness();
     const recordings = grp === 'recordings';
     const groups = grp && D.GROUPS[grp] ? [grp] : ['rain', 'water', 'forest', 'other', 'music'];
     return {
-      html: phead('Doğa sesleri', 'Her sesin kendi oynatıcısı var. Birden fazla sese dokunarak aynı anda çal ve seviyelerini ayarla. Çoğu ses gerçek doğa kaydıdır; “Sentez” etiketliler cihazında üretilir.', ['#15803d', '#0e7490'], 'tree', '#/explore') + `<div class="wrap">
+      html: phead('Doğa sesleri', 'Her sesin kendi oynatıcısı var. Birden fazla sese dokunarak aynı anda çal ve seviyelerini ayarla. Çoğu ses gerçek doğa kaydıdır; “Sentez” etiketliler cihazında üretilir.', ['#15803d', '#0e7490'], 'tree', '#/explore', GROUP_HEAD[grp] || 'cat:nature') + `<div class="wrap">
         <div class="chips scroll" style="margin-bottom:10px"><button class="chip ${!grp ? 'on' : ''}" data-go="#/nature">Tümü</button><button class="chip ${recordings ? 'on' : ''}" data-go="#/nature/recordings">Gerçek kayıtlar</button>${['rain', 'water', 'forest', 'other', 'music', 'noise'].map((g) => `<button class="chip ${grp === g ? 'on' : ''}" data-go="#/nature/${g}">${D.GROUPS[g]}</button>`).join('')}</div>
         <div class="glass card-pad" style="margin-bottom:12px">
           <div class="row between"><label for="softness">Tiz yumuşatma</label><output id="softnessValue" for="softness">${softness ? '−' + softness + ' dB' : 'Kapalı'}</output></div>
@@ -225,7 +228,7 @@
     type = NOISE_INFO[type] ? type : 'pink'; const N = NOISE_INFO[type], c = D.CAT_MAP[type], ref = 's:' + type, k = 's:' + type, L = Engine.layers.get(k);
     const nat = ['rain-calm', 'ocean', 'fireplace', 'wind', 'stream', 'crickets'];
     return {
-      html: phead(N.t, N.d, c.colors, 'noise', '#/explore') + `<div class="wrap">
+      html: phead(N.t, N.d, c.colors, 'noise', '#/explore', 'cat:' + type) + `<div class="wrap">
         <div class="seg" style="margin-bottom:16px">${['white', 'pink', 'brown'].map((t) => `<button class="${t === type ? 'on' : ''}" data-go="#/noise/${t}">${NOISE_INFO[t].t.split(' ')[0]}</button>`).join('')}</div>
         <div class="glass card-pad"><canvas class="scope" id="nzScope" style="height:150px"></canvas>
           <div class="row" style="margin-top:14px;gap:14px"><button class="big-play ${A.isOn(ref) || (L && Engine.state === 'playing') ? 'on' : ''}" data-act="nzPlay" data-type="${type}" id="nzBtn">${ic(L && Engine.state === 'playing' ? 'pause' : 'play')}</button>
@@ -254,8 +257,8 @@
   P.collection = ([id]) => {
     const c = D.COL_MAP[id]; if (!c) return P.explore(); const qid = q(c.items);
     return {
-      html: `<div class="phead"><div class="phead-bg" style="background:linear-gradient(160deg,${c.colors[0]},transparent 80%)"></div>${back()}
-        <div class="row" style="gap:16px;align-items:flex-end">${cover({ ref: c.id, ck: 'c:' + c.id, colors: c.colors, icon: c.icon }, '', 'width:130px;height:130px;border-radius:26px;box-shadow:0 20px 40px rgba(0,0,0,.5)')}<div class="grow"><small class="dim" style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Koleksiyon</small><h1 style="font-size:24px;margin-top:4px">${esc(c.name)}</h1><p>${esc(c.desc)}</p><p class="dim" style="font-size:12px">${c.items.length} ses</p></div></div>
+      html: `<div class="phead">${headBg(`linear-gradient(160deg,${c.colors[0]},transparent 80%)`, 'c:' + id)}${back()}
+        <div class="row" style="gap:16px;align-items:flex-end">${cover({ ref: c.id, ck: 'c:' + c.id, colors: c.colors, icon: c.icon }, '', 'width:130px;height:130px;border-radius:26px;box-shadow:0 20px 40px rgba(0,0,0,.5)', true)}<div class="grow"><small class="dim" style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Koleksiyon</small><h1 style="font-size:24px;margin-top:4px">${esc(c.name)}</h1><p>${esc(c.desc)}</p><p class="dim" style="font-size:12px">${c.items.length} ses</p></div></div>
         <div class="row" style="margin-top:16px"><button class="btn pri" data-act="play" data-ref="${c.items[0]}" data-q="${qid}">${ic('play')} Oynat</button><button class="btn" data-act="colRepeat" data-ref="${c.items[0]}" data-q="${qid}">${ic('list')} Sırayla çal</button></div></div>
         <div class="wrap"><div class="list">${c.items.map((r) => row(r, qid, { layers: r.startsWith('p:') })).join('')}</div>
         ${/432|528|solfeggio/.test(id) ? `<div class="note sci" style="margin-top:16px">${ic('info')}<span>${esc(D.SOLF_SCIENCE.general)}</span></div>` : ''}</div>`
@@ -323,7 +326,7 @@
     const isStudy = kind === 'study', c = D.CAT_MAP[kind], tot = (F.phase === 'work' ? F.work : F.brk) * 60000, rem = F.active ? (F.paused ? F.remaining : F.endAt - Date.now()) : F.remaining;
     const td = Store.state.focus.days[Store.today()] || { sessions: 0, min: 0 }, ids = D.CAT_PRESETS[kind];
     return {
-      html: phead(isStudy ? 'Ders çalışma' : 'Odaklanma', isStudy ? 'Pomodoro tekniğiyle çalış: belirli süre odaklan, kısa molalar ver. Ses mola sırasında duraklar.' : 'Dikkat dağıtan sesleri maskeleyen ortamlar ve otomatik molalı odak zamanlayıcısı.', c.colors, c.icon) + `<div class="wrap">
+      html: phead(isStudy ? 'Ders çalışma' : 'Odaklanma', isStudy ? 'Pomodoro tekniğiyle çalış: belirli süre odaklan, kısa molalar ver. Ses mola sırasında duraklar.' : 'Dikkat dağıtan sesleri maskeleyen ortamlar ve otomatik molalı odak zamanlayıcısı.', c.colors, c.icon, null, 'cat:' + kind) + `<div class="wrap">
         <div class="glass card-pad">
           <div class="seg">${[25, 50].map((w) => `<button class="${F.work === w ? 'on' : ''}" data-act="pomoSet" data-w="${w}">${w} dk çalışma</button>`).join('')}<button class="${![25, 50].includes(F.work) ? 'on' : ''}" data-act="pomoCustom">Özel</button></div>
           <div class="seg" style="margin-top:8px">${[5, 10].map((b) => `<button class="${F.brk === b ? 'on' : ''}" data-act="pomoSet" data-b="${b}">${b} dk mola</button>`).join('')}</div>
@@ -349,7 +352,7 @@
   P.meditation = () => {
     const c = D.CAT_MAP.meditation, ids = D.CAT_PRESETS.meditation, qid = q(ids.map((i) => 'p:' + i));
     return {
-      html: phead('Meditasyon merkezi', 'Bir süre seç, sesi başlat. Süre bitiminde yumuşak bir çan çalar ve ses kademeli olarak durur.', c.colors, 'meditate') + `<div class="wrap">
+      html: phead('Meditasyon merkezi', 'Bir süre seç, sesi başlat. Süre bitiminde yumuşak bir çan çalar ve ses kademeli olarak durur.', c.colors, 'meditate', null, 'cat:meditation') + `<div class="wrap">
         <button class="feature" data-go="#/breath" style="width:100%;text-align:left"><div class="cover" style="width:72px;height:72px;background:var(--grad2)">${ic('breath', 'cv-ic')}</div><div class="f-meta"><small>Nefes egzersizi</small><h3>Dairesel nefes rehberi</h3><p>Nefes al · Bekle · Nefes ver — süreleri sen belirle</p></div>${ic('chev')}</button>
         <button class="feature" data-act="aiGuide" style="width:100%;text-align:left;margin-top:10px;background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(8,145,178,.15))">${cover({ ck: 'vt:breath', icon: 'sparkle', colors: ['#6d28d9', '#0e7490'] }, '', 'width:72px;height:72px')}<div class="f-meta"><small>Gemini · sesli rehber</small><h3>Yapay zekâ rehberli meditasyon</h3><p>Sana özel Türkçe metin, seçtiğin ses ve arka plan</p></div>${ic('chev')}</button>
         ${(() => { const V = Store.list('voices'), vq = q(V.map((v) => 'v:' + v.id)); return V.length ? section('Yapay zekâ meditasyonlarım', V.length + ' kayıt · cihazında saklanır', null, `<div class="list">${V.map((v) => row('v:' + v.id, vq, { extra: `<button class="icon-btn dim" data-act="voiceScript" data-id="${v.id}" aria-label="Metin">${ic('book')}</button><button class="icon-btn dim" data-act="delItem" data-store="voices" data-id="${v.id}">${ic('trash')}</button>` })).join('')}</div>`) : ''; })()}
@@ -400,7 +403,7 @@
   A.actions.bMins = (el) => { if (B.running) return; B.mins = +el.dataset.m; A.render(); };
   A.actions.bTone = (el) => { B.tone = !B.tone; el.classList.toggle('on', B.tone); if (B.running && !B.tone) Engine.breathTone(false); };
   P.breath = () => ({
-    html: phead('Nefes egzersizi', 'Daireyle birlikte nefes al: büyürken al, küçülürken ver. Baş dönmesi hissedersen normal nefese dön.', ['#0e7490', '#312e81'], 'breath') + `<div class="wrap">
+    html: phead('Nefes egzersizi', 'Daireyle birlikte nefes al: büyürken al, küçülürken ver. Baş dönmesi hissedersen normal nefese dön.', ['#0e7490', '#312e81'], 'breath', null, 'vt:breath') + `<div class="wrap">
       <div class="breath-stage"><div class="halo"></div><div class="halo h2"></div><div class="halo h3"></div>
         <svg class="breath-ring" viewBox="0 0 330 330"><circle cx="165" cy="165" r="160" stroke="url(#gradA)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1005" id="bRing" style="stroke-dashoffset:${B.running ? 0 : 1005}"/></svg>
         <div class="breath-ball" id="bBall"></div>
@@ -567,7 +570,7 @@
   function tabSolf() {
     return {
       html: `<p class="muted" style="font-size:13px;line-height:1.55;margin-bottom:12px">Her frekansın detay sayfasında açıklama, geleneksel anlamlar, bilimsel olarak bilinen özellikler, zamanlayıcı ve karşılaştırma bulunur.</p>
-        <div class="solf-grid">${D.SOLF.map((s) => `<button class="solf ${A.isOn('f:' + s.hz) ? 'on' : ''}" data-go="#/freq/${s.hz}"><b>${s.hz}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(s.hz)}</button>`).join('')}</div>
+        <div class="solf-grid">${D.SOLF.map((s) => `<button class="solf${A.isOn('f:' + s.hz) ? ' on' : ''}${Covers.ready('f:' + s.hz) ? ' has-img' : ''}" data-go="#/freq/${s.hz}">${Covers.img('f:' + s.hz)}<b>${s.hz}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(s.hz)}</button>`).join('')}</div>
         ${section('Özel koleksiyonlar', null, null, `<div class="hscroll">${['c-432', 'c-528', 'c-solfeggio'].map((id) => colTile(D.COL_MAP[id])).join('')}</div>`)}
         <div class="note sci" style="margin-top:16px">${ic('info')}<span><b>Bilimsel durum:</b> ${esc(D.SOLF_SCIENCE.general)}</span></div>`
     };
@@ -625,7 +628,7 @@
     const others = D.SOLF.map((x) => x.hz).filter((x) => x !== hz).concat([440]);
     let cmpB = hz === 432 ? 440 : hz === 528 ? 432 : others[0];
     return {
-      html: `<div class="phead" style="text-align:center"><div class="phead-bg" style="background:radial-gradient(70% 90% at 50% 0%,#6d28d9,transparent 70%)"></div><div style="text-align:left">${back()}</div>
+      html: `<div class="phead" style="text-align:center">${headBg('radial-gradient(70% 90% at 50% 0%,#6d28d9,transparent 70%)', 'f:' + hz)}<div style="text-align:left">${back()}</div>
         <small class="dim" style="letter-spacing:.16em;text-transform:uppercase;font-size:11px">${so ? 'Solfeggio · ' + esc(so.name) : 'Frekans'}</small>
         <div class="big-hz" style="margin-top:8px">${fmtHz(hz)}<span style="font-size:24px"> Hz</span></div>
         <p>${n ? `En yakın nota ${n.name} (${n.en}), ${n.cents >= 0 ? '+' : ''}${n.cents} sent` : ''}</p>
@@ -640,7 +643,7 @@
         ${section('Zamanlayıcı', null, null, timerBlock([5, 10, 15, 30, 45, 60]))}
         ${section('Doğa sesiyle birlikte çal', 'Frekans düşük seviyede arka plana eklenir', null, `<div class="chips">${['rain-light', 'ocean', 'stream', 'forest', 'pad', 'bowls'].map((id) => `<button class="chip" data-act="freqWith" data-hz="${hz}" data-id="${id}">${ic(D.SOUND_MAP[id].icon)}${D.SOUND_MAP[id].name}</button>`).join('')}</div>`)}
         ${section('Diğer frekanslarla karşılaştır', null, null, `<select class="field" id="cmpSel">${others.map((o) => `<option value="${o}" ${o === cmpB ? 'selected' : ''}>${o} Hz${o === 440 ? ' (standart La)' : ''}</option>`).join('')}</select><div id="cmpOut" style="margin-top:12px">${compareHTML(hz, cmpB)}</div>`)}
-        ${section('Diğer Solfeggio frekansları', null, null, `<div class="hscroll">${D.SOLF.filter((x) => x.hz !== hz).map((s) => `<button class="hz-pill" data-go="#/freq/${s.hz}"><b>${s.hz}</b><small>Hz · ${esc(s.name)}</small>${waveSvg(s.hz)}</button>`).join('')}</div>`)}
+        ${section('Diğer Solfeggio frekansları', null, null, `<div class="hscroll">${D.SOLF.filter((x) => x.hz !== hz).map(hzPill).join('')}</div>`)}
       </div>`,
       mount(v) { Viz.add($('#fqScope', v), 'wave', { len: 700 }); $('#cmpSel', v).onchange = (e) => { $('#cmpOut').innerHTML = compareHTML(hz, +e.target.value); }; }
     };
@@ -658,7 +661,7 @@
     if (tab === 'history') { const h = Store.state.history.filter((x) => A.resolve(x.ref)), hq = q(h.map((x) => x.ref)); body = h.length ? `<div class="list">${h.map((x) => row(x.ref, hq, { sub: new Date(x.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + (A.resolve(x.ref).sub || '') })).join('')}</div><button class="btn block ghost" data-act="histClear" style="margin-top:12px">${ic('trash')} Geçmişi temizle</button>` : `<div class="empty">${ic('clock')}<br>Dinleme geçmişin boş.</div>`; }
     return {
       html: `<div class="wrap" style="padding-top:6px"><h1 style="font-size:26px">Kitaplığım</h1>
-        ${last ? `<button class="feature" data-act="resume" style="width:100%;text-align:left;margin-top:14px">${cover(Object.assign({}, last.item))}<div class="f-meta"><small>Son dinlediğin yerden devam et</small><h3>${esc(last.item.title)}</h3><p>${last.layers.map(A.layerName).slice(0, 4).join(' · ')}</p></div><span class="play-fab">${ic('play')}</span></button>` : ''}
+        ${last ? `<button class="feature" data-act="resume" style="width:100%;text-align:left;margin-top:14px">${cover(Object.assign({ layers: last.layers }, last.item))}<div class="f-meta"><small>Son dinlediğin yerden devam et</small><h3>${esc(last.item.title)}</h3><p>${last.layers.map(A.layerName).slice(0, 4).join(' · ')}</p></div><span class="play-fab">${ic('play')}</span></button>` : ''}
         <div class="seg" style="margin:16px 0 14px">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-go="#/favorites/${k}">${n}</button>`).join('')}</div>${body}</div>`,
       onFav() { if (tab === 'fav') A.render(); },
       onEngine(t) { if (t === 'saved') A.render(); }
@@ -718,13 +721,11 @@
           <div class="lbl">Gemini API anahtarı</div><div class="row"><input class="field" id="aiKey" type="password" autocomplete="off" value="${esc(ai.gemini)}" placeholder="AIza… / AQ…"><button class="btn sm" data-act="aiShow">Göster</button></div>
           <p id="aiFmt" style="font-size:12px;margin-top:6px;color:var(--teal)">${ai.gemini ? '✓ Anahtar kayıtlı (…' + esc(ai.gemini.slice(-4)) + ')' : ''}</p>
           <div class="lbl" style="margin-top:10px">Model</div><input class="field" id="aiModel" value="${esc(ai.model)}">
-          <div class="lbl" style="margin-top:14px">Pollinations anahtarı (kapak görselleri için, isteğe bağlı)</div><input class="field" id="aiPoll" type="password" autocomplete="off" value="${esc(ai.pollinations)}" placeholder="Anahtarsız da çalışır">
+          <div class="lbl" style="margin-top:14px">Pollinations anahtarı (kendi karışımlarına özel kapak için, isteğe bağlı)</div><input class="field" id="aiPoll" type="password" autocomplete="off" value="${esc(ai.pollinations)}" placeholder="Anahtarsız da çalışır">
           <div class="row" style="margin-top:12px"><button class="btn pri grow" data-act="aiSave">${ic('save')} Kaydet</button><button class="btn grow" data-act="aiTest">Bağlantıyı test et</button></div>
           <p class="dim" style="font-size:11.5px;margin-top:10px;line-height:1.5">Gemini, yazdığın tarife göre uygulamadaki seslerden karışım tasarlar (Ana sayfa ve Mikser › Yapay zekâ). Pollinations, kayıtlı karışımlarına kapak görseli üretir. Anahtar girmeden uygulamanın diğer tüm özellikleri çalışır.</p></div></section>
 
-        ${section('Yapay zekâ görselleri', 'Kapaklar Pollinations ile üretilir ve cihazında önbelleğe alınır', null, `<div class="glass card-pad">
-          <div class="setting"><div class="st"><b>Yapay zekâ kapak görselleri</b><small>${A.AI.get().pollinations ? 'Pollinations anahtarınla hızlı üretim' : 'Anahtarsız (yavaş: ~15 sn/görsel). Anahtar eklersen hızlanır.'} · Önbellekte: <span id="cvCount">${window.Covers ? Covers.count : 0}</span></small></div><button class="switch ${p.aiCovers !== false ? 'on' : ''}" data-act="cvToggle"></button></div>
-          <div class="row" style="margin-top:10px"><button class="btn grow" data-act="cvAll">${ic('sparkle')} Tüm kapakları üret</button><button class="btn" data-act="cvTest">Test</button><button class="btn" data-act="cvClear">${ic('trash')}</button></div><p class="dim" id="cvProg" style="font-size:12px;margin-top:8px">${window.Covers ? `Bu oturum: ${Covers.stats.ok} hazır · ${Covers.queue.length + Covers.active} sırada · ${Covers.stats.fail} hata${Covers.stats.last ? ' · Son hata: ' + esc(Covers.stats.last) : ''}` : ''}</p></div>`)}
+        ${section('Kapak fotoğrafları', null, null, `<div class="glass card-pad"><div class="setting"><div class="st"><b>Fotoğraflı kapaklar</b><small>Kapatırsan renkli zemin ve simgeler görünür</small></div><button class="switch ${Covers.enabled() ? 'on' : ''}" data-act="cvToggle" aria-label="Fotoğraflı kapaklar"></button></div></div>`)}
         ${section('Ses kaynakları ve lisanslar', null, null, `<div class="glass card-pad prose" style="font-size:12.5px">${D.SOUNDS.filter((x) => x.file).length} ses gerçek kayıttır; diğerleri cihazda Web Audio ile sentezlenir.<div style="margin-top:8px">${Object.entries(D.SOURCES).map(([k, v]) => `<div style="margin:6px 0"><b>${esc(D.SOUNDS.filter((x) => x.src === k).map((x) => x.name).join(', '))}</b><br>${esc(v.by)} · ${v.lic === 'CC BY-SA 4.0' ? '<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>' : esc(v.lic)} · <a href="${v.url}" target="_blank" rel="noopener">kaynak</a></div>`).join('')}</div></div>`)}
         ${section('Veriler', 'Tüm veriler bu cihazda saklanır (localStorage + IndexedDB)', null, `<div class="row"><button class="btn grow" data-act="exportData">${ic('download')} Dışa aktar</button><button class="btn danger grow" data-act="resetData">${ic('trash')} Sıfırla</button></div>`)}
         <div class="note" style="margin-top:16px">${ic('info')}<span><b>iPhone / Android'de arka plan sesi:</b> Uygulama içinde sayfa değiştirdiğinde ses kesilmez. Ekran kilitlendiğinde veya başka uygulamaya geçildiğinde tarayıcılar sesi durdurabilir; FREQUENCY bunu en aza indirmek için oynatma oturumu ve kilit ekranı kontrollerini (Media Session) kullanır. En iyi sonuç için Safari'de <b>Paylaş › Ana Ekrana Ekle</b> ile uygulama olarak aç ve sessiz modu kapat.</span></div>
@@ -759,8 +760,5 @@
 
 (function () {
   const A = window.App, $ = A.$;
-  A.actions.cvToggle = (el) => { const v = Store.prefs().aiCovers === false; Store.setPref('aiCovers', v); el.classList.toggle('on', v); if (v) Covers.scan(); };
-  A.actions.cvTest = async (el) => { el.disabled = true; el.textContent = '…'; const out = $('#cvProg'); out.textContent = 'Pollinations\'a test görseli isteniyor (en fazla 2 dk)…'; try { const sec = await Covers.test(); out.innerHTML = '✓ Görsel geldi: ' + sec + '. Kapaklar çalışıyor.'; out.style.color = 'var(--teal)'; Covers.scan(); } catch (e) { out.textContent = '✗ ' + e.message; out.style.color = 'var(--warn)'; } el.disabled = false; el.textContent = 'Test'; };
-  A.actions.cvClear = async () => { await Covers.clear(); A.toast('Görsel önbelleği temizlendi'); A.render(); };
-  A.actions.cvAll = () => { if (Store.prefs().aiCovers === false) Store.setPref('aiCovers', true); const n = Covers.prefetchAll((d, t) => { const e = $('#cvProg'); if (e) e.textContent = d + ' / ' + t + ' görsel hazır' + (d >= t ? ' ✓' : '…'); const c = $('#cvCount'); if (c) c.textContent = Covers.count; }); A.toast(n + ' kapak sıraya alındı. Uygulamayı kullanmaya devam edebilirsin.', 'ok', 4500); };
+  A.actions.cvToggle = () => { Store.setPref('aiCovers', !Covers.enabled()); A.updateMini(); A.render(); };
 })();

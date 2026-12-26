@@ -469,11 +469,15 @@
     },
 
     /* ---------- Kilit ekranı / Media Session ---------- */
+    _artwork(s) {
+      const u = window.Covers && Covers.get(s.ck || Covers.forLayers(s.layers || this.getLayers().map((l) => l.def)), true);
+      return (u ? [{ src: u, sizes: '800x800', type: 'image/webp' }] : []).concat([{ src: 'icon.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }]);
+    },
     _media() {
       if (!('mediaSession' in navigator)) return;
       const ms = navigator.mediaSession, s = this.session;
       try {
-        if (s) ms.metadata = new MediaMetadata({ title: s.title, artist: 'FREQUENCY', album: s.sub || '', artwork: [{ src: 'icon.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+        if (s) ms.metadata = new MediaMetadata({ title: s.title, artist: 'FREQUENCY', album: s.sub || '', artwork: this._artwork(s) });
         ms.playbackState = this.state === 'playing' ? 'playing' : this.state === 'paused' ? 'paused' : 'none';
         if (!this._msBound) {
           this._msBound = true;

@@ -61,11 +61,11 @@
     for (let k = 0; k < 6; k++) { const x = ((h >> k) * 37) % 100, y = ((h >> (k + 3)) * 13) % 45; p += `<circle cx="${x}" cy="${y}" r="${0.6 + (k % 3) * 0.4}" fill="rgba(255,255,255,.7)"/>`; }
     return `<svg class="cv-art" viewBox="0 0 100 100" preserveAspectRatio="none">${p}</svg>`;
   }
-  function cover(it, cls, style) {
+  function cover(it, cls, style, big) {
     const c = it.colors || ['#312e81', '#0e7490'];
     if (it.image) return `<div class="cover has-img ${cls || ''}" style="background:url('${esc(it.image)}') center/cover,linear-gradient(135deg,${c[0]},${c[1]});${style || ''}"></div>`;
-    const ck = it.ck || '', u = ck && window.Covers ? Covers.get(ck) : null;
-    return `<div class="cover ${u ? 'has-img ' : ''}${cls || ''}"${ck ? ` data-ck="${esc(ck)}"` : ''} style="background:linear-gradient(135deg,${c[0]},${c[1]});${style || ''}">${art(it.ref || it.id || it.title || 'x')}<i class="cv-img"${u ? ` style="background-image:url('${u}')"` : ''}></i>${ic(it.icon || 'music', 'cv-ic')}</div>`;
+    const ck = it.ck || Covers.forLayers(it.layers);
+    return `<div class="cover ${Covers.ready(ck, big) ? 'has-img ' : ''}${cls || ''}" style="background:linear-gradient(135deg,${c[0]},${c[1]});${style || ''}">${art(it.ref || it.id || it.title || 'x')}${Covers.img(ck, big)}${ic(it.icon || 'music', 'cv-ic')}</div>`;
   }
   const qreg = {}; let qn = 0;
   function q(list) { const id = 'q' + (++qn); qreg[id] = list; return id; }
@@ -88,7 +88,7 @@
   }
   function tile(ref, qid, big) {
     const it = resolve(ref); if (!it) return '';
-    return `<button class="tile${big ? ' big' : ''}" data-act="play" data-ref="${esc(ref)}" data-q="${qid || ''}">${cover(it, '', '')}<b>${esc(it.title)}</b><small>${esc(it.sub)}</small></button>`.replace('</div><b>', `<span class="tp" data-ref="${esc(ref)}">${playIcon(ref)}</span></div><b>`);
+    return `<button class="tile${big ? ' big' : ''}" data-act="play" data-ref="${esc(ref)}" data-q="${qid || ''}">${cover(it, '', '', big)}<b>${esc(it.title)}</b><small>${esc(it.sub)}</small></button>`.replace('</div><b>', `<span class="tp" data-ref="${esc(ref)}">${playIcon(ref)}</span></div><b>`);
   }
   function colTile(c) { return `<button class="tile" data-go="#/collection/${c.id}">${cover({ ref: c.id, ck: 'c:' + c.id, colors: c.colors, icon: c.icon })}<b>${esc(c.name)}</b><small>${c.items.length} ses · ${esc(c.desc)}</small></button>`; }
   function section(title, sub, more, body) {
@@ -117,7 +117,7 @@
   let sheetClose = null;
   function sheet(html, onMount, onClose) {
     const w = $('#sheetWrap'), s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; w.hidden = false; sheetClose = onClose || null;
-    if (onMount) onMount(s); if (window.Covers) Covers.scan(s); return s;
+    if (onMount) onMount(s); return s;
   }
   function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; const f = sheetClose; sheetClose = null; if (f) f(); }
   function prompt2(title, sub, value, ok) {
@@ -162,9 +162,9 @@
     const show = !!s && Engine.state !== 'stopped';
     m.hidden = !show; view.classList.toggle('no-mini', !show);
     if (!show) return;
-    const mc = $('#miniCover'), mu = s.image || (s.ck && window.Covers ? Covers.get(s.ck) : null);
+    const mc = $('#miniCover'), mu = s.image || Covers.get(s.ck || Covers.forLayers(s.layers || Engine.getLayers().map((l) => l.def)));
     mc.style.background = mu ? `url('${mu}') center/cover` : `linear-gradient(135deg,${(s.colors || [])[0] || '#312e81'},${(s.colors || [])[1] || '#0e7490'})`;
-    mc.innerHTML = mu ? '' : ic(s.icon || 'music'); if (s.ck) mc.dataset.mini = s.ck;
+    mc.innerHTML = mu ? '' : ic(s.icon || 'music');
     $('#miniTitle').textContent = s.title;
     $('#miniToggle').innerHTML = ic(Engine.state === 'playing' ? 'pause' : 'play');
     miniSub();
@@ -191,7 +191,7 @@
     const hzLine = s.hz ? fmtHz(s.hz) + ' Hz' : '';
     p.innerHTML = `
       <div class="pl-top"><button class="icon-btn" data-act="closePlayer" aria-label="Kapat">${ic('down')}</button><small>Şimdi çalıyor</small><button class="icon-btn" data-act="itemMenu" data-ref="${esc(s.ref)}" aria-label="Seçenekler">${ic('more')}</button></div>
-      <div class="pl-art"><canvas id="plCanvas"></canvas>${cover(Object.assign({}, s), 'spin' + (Engine.state === 'playing' ? '' : ' paused'))}</div>
+      <div class="pl-art"><canvas id="plCanvas"></canvas>${cover(Object.assign({ layers: Engine.getLayers().map((l) => l.def) }, s), 'spin' + (Engine.state === 'playing' ? '' : ' paused'), '', true)}</div>
       <div class="vizmodes">${Object.entries(Viz.modes).map(([k, v]) => `<button class="${k === pref ? 'on' : ''}" data-act="vizMode" data-mode="${k}">${v}</button>`).join('')}</div>
       <div class="pl-title"><h2>${esc(s.title)}</h2><p>${esc([hzLine, s.sub].filter(Boolean).join(' · '))}</p></div>
       <div class="pl-ctrl">
@@ -215,15 +215,14 @@
     if (plViz) Viz.remove(plViz);
     plViz = Viz.add($('#plCanvas'), pref, { persist: true, count: 110, inner: 0.36 });
     $$('input[type=range]', p).forEach(setRangeFill);
-    if (window.Covers) Covers.scan(p);
   }
   function layersHTML() {
     const L = Engine.getLayers(); if (!L.length) return '<div class="empty">Katman yok.</div>';
     const total = L.reduce((a, l) => a + (l.enabled ? l.def.vol : 0), 0) || 1;
     return L.map((l) => {
-      const c = layerColors(l.def), name = l.def.opt && l.def.label ? l.def.label : layerName(l.def);
+      const c = layerColors(l.def), lk = l.def.type === 'voice' ? 'cat:meditation' : Covers.forLayers([Object.assign({}, l.def, { enabled: true })]), name = l.def.opt && l.def.label ? l.def.label : layerName(l.def);
       return `<div class="layer${l.enabled ? '' : ' off'}" data-key="${esc(l.key)}">
-        <div class="lh"><div class="lic" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${ic(layerIcon(l.def))}</div>
+        <div class="lh"><div class="lic${Covers.ready(lk) ? ' has-img' : ''}" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${Covers.img(lk)}${ic(layerIcon(l.def))}</div>
         <div class="ln"><b>${esc(name)}</b><small>${esc(layerSub(l.def))}${l.loading ? ' · <span class="lload">hazırlanıyor…</span>' : ''}${l.error ? ' · üretilemedi' : ''}${l.enabled ? ' · karışımın %' + Math.round(l.def.vol / total * 100) + "'i" : ''}</small></div>
         <button class="switch ${l.enabled ? 'on' : ''}" data-act="layerToggle" data-key="${esc(l.key)}" aria-label="Katmanı aç/kapat"></button>
         <button class="icon-btn dim" data-act="layerRemove" data-key="${esc(l.key)}" aria-label="Katmanı kaldır">${ic('x')}</button></div>
@@ -361,7 +360,7 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
       return { name: String(o.name || 'Yapay zekâ karışımı').slice(0, 40), desc: String(o.desc || '').slice(0, 140), layers };
     },
     coverUrl(name, desc) {
-      const c = AI.get(), prompt = encodeURIComponent((desc || name) + ', ' + name + ', dreamy night atmosphere, glowing purple and turquoise light, cinematic digital painting, no text, no people'), seed = hash(name) % 100000;
+      const c = AI.get(), prompt = encodeURIComponent((desc || name) + ', ' + name + ', realistic professional photograph, natural light, fine detail, no text, no people'), seed = hash(name) % 100000;
       return c.pollinations ? 'https://gen.pollinations.ai/image/' + prompt + '?model=flux&width=512&height=512&nologo=true&seed=' + seed + '&key=' + encodeURIComponent(c.pollinations)
         : 'https://image.pollinations.ai/prompt/' + prompt + '?width=512&height=512&nologo=true&seed=' + seed;
     }
@@ -452,7 +451,6 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
       const v = $('#view'); v.innerHTML = `<div class="page">${out.html || ''}</div>`; v.scrollTop = 0;
       $$('input[type=range]', v).forEach(setRangeFill);
       if (out.mount) out.mount(v);
-      if (window.Covers) Covers.scan(v);
       const tabMap = { home: 'home', explore: 'explore', search: 'explore', cat: 'explore', sleep: 'home', nature: 'explore', noise: 'explore', collection: 'explore', focus: 'home', study: 'home', meditation: 'home', breath: 'home', studio: 'studio', freq: 'studio', favorites: 'favorites', mycol: 'favorites', profile: 'profile' };
       $$('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === (tabMap[name] || 'home')));
     }
@@ -525,7 +523,7 @@ tone örneği {"hz":432,"vol":0.08}; binaural örneği {"base":200,"beat":6,"vol
     if (App.page && App.page.onEngine) try { App.page.onEngine(type, data); } catch (e) { console.error(e); }
   });
   // Pause aninda kapak dönmesini durdur
-  const st = document.createElement('style'); st.textContent = '.cover.spin.paused{animation-play-state:paused}'; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = '.cover.spin.paused,.cover.spin.paused .cv-img{animation-play-state:paused}'; document.head.appendChild(st);
 
   /* ---------- İstatistik ve son oturum ---------- */
   let lastTick = Date.now();

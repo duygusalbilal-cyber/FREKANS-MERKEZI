@@ -1,143 +1,18 @@
 /* FREQUENCY — Yapay zekâ entegrasyonları (kullanıcının kendi anahtarlarıyla, isteğe bağlı)
- *  1) Covers: Pollinations ile kapak görselleri, Cache Storage'da kalıcı önbellek
- *  2) Guide: Gemini ile Türkçe meditasyon metni + Gemini TTS ile sesli anlatım
+ * Guide: Gemini ile Türkçe meditasyon metni + Gemini TTS ile sesli anlatım
  */
 (function () {
   'use strict';
-  const D = window.FREQ_DATA, A = window.App;
-  const STYLE = 'dreamy night atmosphere, glowing purple and turquoise light, moonlight, cinematic, serene, ultra detailed digital painting, soft focus, no text, no letters, no watermark, no people';
-  const CAT_ART = {
-    sleep: 'full moon over a calm lake at night, stars', relax: 'lotus flower floating on a glowing lake', stress: 'calm green leaves with dew drops at dawn',
-    focus: 'minimal desk with warm lamp, rain outside window', study: 'open books and a glowing lamp in a quiet library', meditation: 'zen stones and lotus in moonlight',
-    energy: 'sunrise over mountains with vibrant sky', mind: 'clouds and soft aurora, dreamy', nature: 'magical forest with river and fireflies',
-    white: 'abstract white light particles', pink: 'abstract pink violet light waves', brown: 'abstract amber brown smoke waves'
-  };
-  const GRP_ART = { rain: 'rain at night', water: 'ocean waves under moonlight', forest: 'enchanted forest', other: 'cozy fireplace and snowy window', music: 'glowing piano and aurora', noise: 'abstract light particles' };
-  const BIN_ART = 'two glowing sound waves merging between headphones in cosmic space';
-  const TONE_ART = 'glowing sine wave of light above a calm lake, sacred geometry';
+  const A = window.App;
   const THEMES = [
-    { id: 'sleep', name: 'Uyku öncesi gevşeme', art: 'person-free bedroom window with moon and stars, soft blankets' },
-    { id: 'breath', name: 'Nefes farkındalığı', art: 'mist rising over calm water at dawn' },
-    { id: 'body', name: 'Beden taraması', art: 'soft golden light flowing over a quiet meadow' },
-    { id: 'stress', name: 'Stres ve kaygıyı bırakma', art: 'storm clouds parting to reveal stars' },
-    { id: 'morning', name: 'Sabah niyeti', art: 'sunrise over misty mountains' },
-    { id: 'gratitude', name: 'Şükür ve huzur', art: 'warm candle light and lotus' },
-    { id: 'focus', name: 'Odak için kısa mola', art: 'single glowing light point in calm darkness' }
+    { id: 'sleep', name: 'Uyku öncesi gevşeme' },
+    { id: 'breath', name: 'Nefes farkındalığı' },
+    { id: 'body', name: 'Beden taraması' },
+    { id: 'stress', name: 'Stres ve kaygıyı bırakma' },
+    { id: 'morning', name: 'Sabah niyeti' },
+    { id: 'gratitude', name: 'Şükür ve huzur' },
+    { id: 'focus', name: 'Odak için kısa mola' }
   ];
-
-  function artFor(key) {
-    const [t, id] = [key.slice(0, key.indexOf(':') < 0 ? key.length : key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
-    if (key === 'tone') return TONE_ART;
-    if (t === 's') return (D.SOUND_MAP[id] || {}).art || id;
-    if (t === 'p') { const p = D.PRESET_MAP[id]; if (!p) return id; const arts = p.layers.filter((l) => l.type === 'sound' && !l.opt).slice(0, 2).map((l) => (D.SOUND_MAP[l.id] || {}).art).filter(Boolean); if (p.layers.some((l) => l.type === 'binaural' && !l.opt)) arts.push(BIN_ART); if (p.hz) arts.push('subtle glowing sine wave'); return arts.join(', ') || TONE_ART; }
-    if (t === 'c') { const c = D.COL_MAP[id]; if (!c) return id; const first = c.items[0]; return first.startsWith('f:') ? TONE_ART + ', ' + c.name : artFor(first.startsWith('s:') ? first : first); }
-    if (t === 'cat') return CAT_ART[id] || id;
-    if (t === 'grp') return GRP_ART[id] || id;
-    if (t === 'f') return TONE_ART + ', number ' + id + ' as glowing rings';
-    if (t === 'bin') return BIN_ART;
-    if (t === 'vt') return (THEMES.find((x) => x.id === id) || {}).art || 'meditation';
-    return key;
-  }
-
-  // Aynı sahneyi paylaşan öğeler tek görsel kullanır (daha az istek, daha hızlı)
-  function canon(k) {
-    if (!k) return k; const i = k.indexOf(':'), t = i < 0 ? k : k.slice(0, i), id = k.slice(i + 1);
-    if (t === 'p') { const p = D.PRESET_MAP[id]; if (!p) return k; const l = p.layers.find((x) => x.type === 'sound' && !x.opt); if (l) return 's:' + l.id; return p.layers.some((x) => x.type === 'binaural') ? 'bin:x' : 'tone'; }
-    if (t === 'c') { const c = D.COL_MAP[id]; return c ? (c.items[0].startsWith('f:') ? 'tone' : canon(c.items[0])) : k; }
-    if (t === 'f') return 'tone';
-    if (t === 'bin') return 'bin:x';
-    if (t === 'cat' && ['white', 'pink', 'brown'].includes(id)) return 's:' + id;
-    if (t === 'grp') return { rain: 's:rain-light', water: 's:ocean', forest: 's:forest', other: 's:fireplace', music: 's:pad', noise: 's:pink' }[id] || k;
-    return k;
-  }
-  /* ================= KAPAKLAR ================= */
-  const CACHE = 'frequency-covers-v1';
-  const Covers = {
-    mem: new Map(), queue: [], queued: new Set(), active: 0, failed: new Set(), io: null, count: 0,
-    enabled() { return Store.prefs().aiCovers !== false; },
-    get(k) { return this.mem.get(canon(k)) || null; },
-    canon, mode: null, warned: false,
-    urls(k) {
-      const key = A.AI.get().pollinations, prompt = encodeURIComponent(artFor(k) + ', ' + STYLE), seed = A.hash(k) % 1000000, q = `model=zimage&width=512&height=512&seed=${seed}&nologo=true`;
-      const legacy = { u: `https://image.pollinations.ai/prompt/${prompt}?width=512&height=512&seed=${seed}&nologo=true`, m: 'legacy' };
-      if (!key) return [legacy];
-      const list = [{ u: `https://gen.pollinations.ai/image/${prompt}?${q}`, h: { Authorization: 'Bearer ' + key }, m: 'header' }, { u: `https://gen.pollinations.ai/image/${prompt}?${q}&key=${encodeURIComponent(key)}`, m: 'param' }, legacy];
-      if (this.mode === 'legacy') return [legacy];
-      return this.mode ? list.filter((x) => x.m === this.mode).concat(list.filter((x) => x.m !== this.mode)) : list;
-    },
-    url(k) { return this.urls(k)[0].u; },
-    stats: { ok: 0, fail: 0, last: '' },
-    async boot() {
-      if (!('caches' in window)) return;
-      try {
-        const c = await caches.open(CACHE), keys = await c.keys();
-        this.count = keys.length;
-        // Görünür olanlar istendikçe önbellekten anında yüklenir
-      } catch (e) {}
-    },
-    scan(root) {
-      if (!this.enabled()) return;
-      const els = (root || document).querySelectorAll('[data-ck]');
-      if (!this.io && 'IntersectionObserver' in window) this.io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { this.io.unobserve(e.target); this.request(canon(e.target.dataset.ck)); } }), { rootMargin: '250px' });
-      els.forEach((el) => { const k = canon(el.dataset.ck); if (this.mem.has(k)) this.paint(el, this.mem.get(k)); else if (this.io) this.io.observe(el); else this.request(k); });
-    },
-    request(k) { if (!k || this.mem.has(k) || this.queued.has(k) || this.failed.has(k)) return; this.queued.add(k); this.queue.push(k); this.els(k).forEach((el) => el.classList.add('loading-img')); this.pump(); },
-    els(k) { return [...document.querySelectorAll('[data-ck]')].filter((el) => canon(el.dataset.ck) === k); },
-    pump() {
-      const conc = A.AI.get().pollinations ? 3 : 1;
-      while (this.active < conc && this.queue.length) {
-        const k = this.queue.shift(); this.active++;
-        this.load(k).catch(() => { this.failed.add(k); this.els(k).forEach((el) => el.classList.remove('loading-img')); }).finally(() => { this.active--; this.queued.delete(k); setTimeout(() => this.pump(), A.AI.get().pollinations ? 50 : 1500); });
-      }
-    },
-    async load(k) {
-      const ck = 'https://frequency.local/cover/' + encodeURIComponent(k);
-      let c = null; try { c = await caches.open(CACHE); } catch (e) {}
-      if (c) { try { const hit = await c.match(ck); if (hit) { this.set(k, URL.createObjectURL(await hit.blob())); return; } } catch (e) {} }
-      const img = (u) => new Promise((res, rej) => { const im = new Image(); const t = setTimeout(() => rej(new Error('zaman aşımı')), 120000); im.onload = () => { clearTimeout(t); im.naturalWidth > 16 ? res() : rej(new Error('boş görsel')); }; im.onerror = () => { clearTimeout(t); rej(new Error('görsel yüklenemedi')); }; im.src = u; });
-      let lastErr = null;
-      for (const o of this.urls(k)) {
-        const host = o.m === 'legacy' ? 'anahtarsız' : 'anahtarlı';
-        try {
-          const r = await fetch(o.u, { mode: 'cors', headers: o.h || {} });
-          if (!r.ok) { let m = ''; try { m = (await r.text()).replace(/<[^>]+>/g, '').slice(0, 100); } catch (e) {} throw Object.assign(new Error(host + ' HTTP ' + r.status + (m ? ' – ' + m : '')), { http: r.status }); }
-          const b = await r.blob(); if (!/^image\//.test(b.type) || b.size < 1500) throw Object.assign(new Error(host + ': görsel yerine ' + (b.type || 'boş yanıt')), { http: 1 });
-          if (c) c.put(ck, new Response(b, { headers: { 'Content-Type': b.type } })).then(() => this.count++).catch(() => {});
-          this.mode = o.m; if (o.m === 'legacy') this.legacy = true;
-          this.set(k, URL.createObjectURL(b)); this.stats.ok++; return;
-        } catch (e) {
-          lastErr = e;
-          if (o.m !== 'legacy' && e.http) { if (e.http === 402 || e.http === 401 || e.http === 403) this.mode = 'legacy'; if (!this.warned && A.AI.get().pollinations) { this.warned = true; A.toast(e.http === 402 ? 'Pollinations hesabında görsel üretmek için yeterli bakiye (pollen) yok. Anahtarsız ücretsiz modda devam ediliyor.' : 'Pollinations anahtarı kabul edilmedi (HTTP ' + e.http + '). Anahtarsız devam ediliyor.', 'warn', 6000); } }
-          if (e.http) continue;
-          if (o.h) continue; // başlıklı istek CORS'a takıldıysa ?key= biçimini dene
-          try { await img(o.u); this.mode = o.m; this.set(k, o.u); this.stats.ok++; return; } catch (e2) { lastErr = new Error(host + ': ' + e2.message); }
-        }
-      }
-      this.stats.fail++; this.stats.last = lastErr ? lastErr.message : 'bilinmeyen hata';
-      setTimeout(() => { this.failed.delete(k); this.els(k).forEach((el) => { if (this.io) this.io.observe(el); }); }, 45000); // 1,5 dk sonra yeniden denenebilir
-      throw lastErr || new Error('yüklenemedi');
-    },
-    async test() {
-      const k = 'cat:sleep'; this.mem.delete(k); this.mode = null; this.failed.delete(k);
-      try { const c = await caches.open(CACHE); await c.delete('https://frequency.local/cover/' + encodeURIComponent(k)); } catch (e) {}
-      const t0 = Date.now(); await this.load(k); return Math.round((Date.now() - t0) / 1000) + ' sn · yöntem: ' + ({ header: 'anahtar (başlık)', param: 'anahtar (adres)', legacy: 'anahtarsız' }[this.mode] || '?');
-    },
-    set(k, url) { this.mem.set(k, url); this.els(k).forEach((el) => this.paint(el, url)); const m = document.getElementById('miniCover'); if (m && canon(m.dataset.mini) === k && window.Engine && Engine.session) A.updateMini(); },
-    paint(el, url) {
-      el.classList.remove('loading-img'); let i = el.querySelector(':scope > .cv-img');
-      if (!i) { i = document.createElement('i'); i.className = 'cv-img'; el.prepend(i); }
-      if (!i.style.backgroundImage) { const im = new Image(); im.onload = () => { i.style.backgroundImage = `url('${url}')`; el.classList.add('has-img'); }; im.src = url; } else el.classList.add('has-img');
-    },
-    async clear() { this.mem.clear(); this.failed.clear(); this.count = 0; try { await caches.delete(CACHE); } catch (e) {} },
-    prefetchAll(progress) {
-      const keys = [...new Set([...D.CATS.map((c) => 'cat:' + c.id), ...D.SOUNDS.map((s) => 's:' + s.id), ...D.PRESETS.map((p) => 'p:' + p.id), ...THEMES.map((t) => 'vt:' + t.id), 'tone', 'bin:x'].map(canon))];
-      keys.forEach((k) => this.request(k));
-      const total = keys.length, iv = setInterval(() => { const done = keys.filter((k) => this.mem.has(k) || this.failed.has(k)).length; progress && progress(done, total); if (done >= total) clearInterval(iv); }, 1000);
-      return total;
-    }
-  };
-  window.Covers = Covers;
-  Covers.boot();
 
   /* ================= GEMINI SESLİ REHBERLİ MEDİTASYON ================= */
   const VOICES = [{ id: 'Kore', n: 'Kore · sakin, kadın' }, { id: 'Aoede', n: 'Aoede · yumuşak, kadın' }, { id: 'Charon', n: 'Charon · derin, erkek' }, { id: 'Orus', n: 'Orus · sıcak, erkek' }];
@@ -227,5 +102,4 @@ Kurallar: İkinci tekil şahıs ("sen") kullan. Kısa cümleler. Metni 6–9 bö
   A.actions.aiGuide = () => guideSheet();
   A.actions.voiceScript = (el) => { const v = Store.getItem('voices', el.dataset.id); if (!v) return; A.sheet(`<h3>${A.esc(v.name)}</h3><p class="sub">Ses: ${A.esc(v.voice)} · ${Math.round(v.dur / 60)} dk</p><div class="prose" style="white-space:pre-line">${A.esc(v.script)}</div><button class="btn block" data-act="closeSheet" style="margin-top:14px">Kapat</button>`); };
   A.Guide = { THEMES, open: guideSheet };
-  A.Covers = Covers;
 })();

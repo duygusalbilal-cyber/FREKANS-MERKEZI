@@ -14,13 +14,20 @@ Uyku, rahatlama, meditasyon, odaklanma ve ders çalışma için kapsamlı bir **
 - **Gerçek zamanlı analizör** (AnalyserNode): spektrum, dalga, çubuklar, halka, seviye (dBFS).
 - Favoriler, kişisel koleksiyonlar, geçmiş, kaldığın yerden devam, istatistik grafikleri, arama (isim/Hz/kategori/popülerlik/yeni).
 - Akıllı öneri: “Bugün nasıl hissediyorsun?” + saat ve dinleme alışkanlığına göre kişiselleştirme.
+- **Gerçekçi kapak fotoğrafları**: bütün ses, profil, koleksiyon, kategori ve frekans kartlarında (`covers/`). Çevrimiçi hizmet veya anahtar gerekmez.
 - İsteğe bağlı yapay zekâ (kullanıcının kendi anahtarları, yalnızca cihazda saklanır):
-  - **Pollinations**: tüm profil, ses, koleksiyon ve kategori kapakları; Cache Storage'da önbelleklenir.
+  - **Pollinations**: yalnızca kullanıcının kendi karışımlarına özel kapak.
   - **Gemini**: ruh haline göre karışım tasarımı ve **Gemini TTS ile Türkçe sesli rehberli meditasyon** (tema, süre, ses, arka plan seçimi; kaydedilir).
 - PWA: çevrimdışı çalışma, Ana Ekrana ekleme, kilit ekranı kontrolleri (Media Session).
 
 ## Veri
 `js/store.js`: tercihler/favoriler/istatistik localStorage'da; karışımlar, koleksiyonlar, frekanslar IndexedDB'de. Firebase gibi bir bulut depo için `Store.Remote` adaptör noktası hazır.
+
+## Kapaklar
+`covers/` içindeki 34 fotoğraf RealVisXL V5 (ComfyUI) ile üretildi; gerçek yer veya olay göstermez.
+- `covers/<ad>.webp` 800 px (oynatıcı, büyük kartlar), `covers/k/<ad>.webp` 400 px (listeler), `covers/hero.webp` ve `covers/hero-genis.webp` ana sayfa başlığı.
+- Hangi kartın hangi fotoğrafı kullandığı `js/covers.js` başındaki tablodadır; bir kartı değiştirmek için anahtarını başka satıra taşımak yeterlidir.
+- Bir fotoğrafı aynı adla değiştirirsen `sw.js` ve `js/journal.js` içindeki `frequency-photos-v1` sürümünü artır.
 
 ## Güvenlik
 Bu bir sağlık veya tedavi uygulaması değildir. Frekanslara atfedilen şifa iddiaları bilimsel gerçek olarak sunulmaz; binaural etkiler kesin değildir. Güvenli varsayılan ses seviyesi, maksimum ses sınırı, kulaklık ve epilepsi uyarıları bulunur.
